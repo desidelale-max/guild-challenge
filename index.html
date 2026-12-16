@@ -1344,11 +1344,10 @@
           `;
         }).join('');
 
-        const canCancel = isAdmin || p.creatorId === deviceId;
-
         const adminBtns = isAdmin ? `
           <button type="button" data-action="approve" data-id="${p.id}">승인</button>
           <button type="button" data-action="reject" data-id="${p.id}">반려</button>
+          <button type="button" class="danger" data-action="cancel" data-id="${p.id}">취소</button>
         ` : '';
 
         return `
@@ -1361,10 +1360,7 @@
             ${p.rejectReason ? `<div class="reject-note">반려 사유: ${escapeHtml(p.rejectReason)}</div>` : ''}
             <div class="party-foot">
               <span class="num">합계 ${totalCp.toFixed(2)}M</span>
-              <div class="party-btns">
-                ${adminBtns}
-                <button type="button" class="danger" data-action="cancel" data-id="${p.id}" ${canCancel ? '' : 'disabled'}>취소</button>
-              </div>
+              <div class="party-btns">${adminBtns}</div>
             </div>
           </article>
         `;
@@ -1374,15 +1370,12 @@
     $('partyList').addEventListener('click', async (e) => {
       const btn = e.target.closest('button[data-action]');
       if (!btn) return;
+      if (!isAdmin) return;
       const { action, id } = btn.dataset;
       const party = state.parties.find((p) => p.id === id);
       if (!party) return;
 
       if (action === 'cancel') {
-        if (!isAdmin && party.creatorId !== deviceId) {
-          await askConfirm('본인이 신청한 파티만 취소할 수 있습니다.');
-          return;
-        }
         const ok = await askConfirm(`파티 #${party.no} 신청을 취소하시겠습니까?`);
         if (!ok) return;
         state.parties = state.parties.filter((p) => p.id !== id);
@@ -1390,8 +1383,6 @@
         renderParties();
         return;
       }
-
-      if (!isAdmin) return;
 
       if (action === 'approve') {
         party.status = 'approved';
