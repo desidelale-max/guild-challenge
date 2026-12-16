@@ -6,21 +6,22 @@
   <title>길드 4인 챌린지 신청</title>
   <style>
     :root {
-      --bg: #f5f4fb;
+      --bg: #f6f3ff;
       --surface: #ffffff;
-      --surface-subtle: #f0eff8;
-      --surface-muted: #e6e4f2;
-      --text: #111318;
-      --muted: #646b78;
-      --line: #e2e0ee;
-      --line-strong: #ccc8e0;
-      --accent: #181b20;
+      --surface-subtle: #f3effe;
+      --surface-muted: #e8e1fb;
+      --text: #181528;
+      --muted: #6b6485;
+      --line: #e3dcf7;
+      --line-strong: #cfc4ef;
+      --accent: #221c38;
       --accent-text: #ffffff;
-      --point: #5b4df5;
-      --point-soft: rgba(91, 77, 245, 0.1);
+      --point: #6c5ce7;
+      --point-pink: #ff7eb6;
+      --point-soft: rgba(108, 92, 231, 0.11);
       --ok-bg: #ecfdf3;
       --ok-text: #067647;
-      --warn-bg: #fffaeb;
+      --warn-bg: #fff8eb;
       --warn-text: #b54708;
       --bad-bg: #fef3f2;
       --bad-text: #b42318;
@@ -34,8 +35,9 @@
       margin: 0;
       min-height: 100dvh;
       background:
-        radial-gradient(ellipse 75% 42% at 50% -8%, rgba(124, 58, 237, 0.1), transparent 72%),
-        radial-gradient(circle at 12% 85%, rgba(99, 102, 241, 0.07), transparent 45%),
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(162, 125, 255, 0.18), transparent 72%),
+        radial-gradient(circle at 10% 82%, rgba(255, 126, 182, 0.12), transparent 45%),
+        radial-gradient(circle at 90% 20%, rgba(116, 185, 255, 0.12), transparent 45%),
         var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
@@ -45,7 +47,7 @@
       overflow-x: hidden;
     }
 
-    /* 배경에 귀엽게 자리 잡는 캐릭터 스티커(흔들림 없음) */
+    /* 귀여운 배경 장식 레이어(고정 스티커 + 반짝이/말풍선 데코) */
     .bg-mascot-layer {
       position: fixed;
       inset: 0;
@@ -57,40 +59,78 @@
     .mascot-sticker {
       position: absolute;
       filter:
-        drop-shadow(0 0 2px #ffffff)
-        drop-shadow(0 0 2px #ffffff)
-        drop-shadow(0 8px 16px rgba(34, 24, 78, 0.14));
+        drop-shadow(0 0 2.5px #ffffff)
+        drop-shadow(0 0 2.5px #ffffff)
+        drop-shadow(0 10px 18px rgba(62, 42, 128, 0.15));
       transition: opacity 0.25s var(--ease-out);
+      user-select: none;
     }
 
     .mascot-char {
-      right: max(14px, calc(50% - 565px));
-      bottom: 16px;
-      width: 142px;
+      right: max(14px, calc(50% - 575px));
+      bottom: 14px;
+      width: 152px;
       height: auto;
       transform: rotate(-3deg);
     }
 
     .mascot-pet {
-      left: max(14px, calc(50% - 555px));
+      left: max(14px, calc(50% - 565px));
       bottom: 20px;
-      width: 98px;
+      width: 104px;
       height: auto;
       transform: rotate(4deg);
     }
 
     .mascot-drink {
-      right: max(20px, calc(50% - 535px));
+      right: max(22px, calc(50% - 545px));
       top: 78px;
-      width: 62px;
+      width: 64px;
       height: auto;
-      transform: rotate(9deg);
+      transform: rotate(10deg);
     }
 
-    @media (max-width: 780px) {
-      .mascot-char { width: 102px; right: 8px; bottom: 10px; opacity: 0.94; }
-      .mascot-pet { width: 74px; left: 8px; bottom: 12px; opacity: 0.94; }
-      .mascot-drink { width: 48px; right: 12px; top: 68px; opacity: 0.9; }
+    .deco-bubble {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--point);
+      box-shadow: 0 6px 14px rgba(92, 74, 173, 0.08);
+    }
+
+    .deco-bubble.b1 {
+      right: max(148px, calc(50% - 430px));
+      bottom: 132px;
+      transform: rotate(-4deg);
+    }
+
+    .deco-bubble.b2 {
+      left: max(116px, calc(50% - 460px));
+      bottom: 96px;
+      color: #d9488b;
+      transform: rotate(5deg);
+    }
+
+    .deco-sparkle {
+      position: absolute;
+      font-size: 14px;
+      color: #9b87f5;
+      opacity: 0.72;
+    }
+
+    .deco-sparkle.s1 { left: max(26px, calc(50% - 535px)); top: 112px; font-size: 16px; color: #ff7eb6; }
+    .deco-sparkle.s2 { right: max(92px, calc(50% - 485px)); top: 136px; font-size: 12px; color: #7c6cf0; }
+    .deco-sparkle.s3 { left: max(46px, calc(50% - 515px)); bottom: 160px; font-size: 13px; color: #74b9ff; }
+
+    @media (max-width: 820px) {
+      .mascot-char { width: 106px; right: 8px; bottom: 10px; opacity: 0.95; }
+      .mascot-pet { width: 76px; left: 8px; bottom: 12px; opacity: 0.95; }
+      .mascot-drink { width: 48px; right: 12px; top: 68px; opacity: 0.92; }
+      .deco-bubble { display: none; }
     }
 
     .num { font-variant-numeric: tabular-nums; }
@@ -102,7 +142,7 @@
       cursor: pointer;
       border: 1px solid var(--line);
       background: var(--surface);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 8px 13px;
       transition:
         transform 0.18s var(--ease-out),
@@ -126,15 +166,15 @@
     button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
     button.primary {
-      background: var(--accent);
+      background: linear-gradient(135deg, #6c5ce7 0%, #5848d6 100%);
       color: var(--accent-text);
-      border-color: var(--accent);
-      box-shadow: 0 1px 2px rgba(17, 19, 24, 0.08);
+      border-color: #5848d6;
+      box-shadow: 0 2px 8px rgba(108, 92, 231, 0.22);
     }
 
     button.primary:hover:not(:disabled) {
-      background: #272b33;
-      border-color: #272b33;
+      background: linear-gradient(135deg, #5d4dd8 0%, #4b3bc4 100%);
+      border-color: #4b3bc4;
     }
 
     button.danger {
@@ -151,7 +191,7 @@
     input, select, textarea {
       border: 1px solid var(--line);
       background: var(--surface);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 8px 11px;
       outline: none;
       transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
@@ -167,14 +207,14 @@
       height: 34px;
       border-radius: 50%;
       object-fit: cover;
-      background: var(--surface-muted);
-      border: 1px solid var(--line);
+      background: linear-gradient(135deg, #f1ecff 0%, #ffeaf4 100%);
+      border: 1.5px solid var(--line);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-size: 12px;
       font-weight: 700;
-      color: var(--muted);
+      color: var(--point);
       flex-shrink: 0;
       overflow: hidden;
     }
@@ -196,7 +236,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(245, 244, 251, 0.84);
+      background: rgba(246, 243, 255, 0.85);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--line);
@@ -216,23 +256,23 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 15px;
       letter-spacing: -0.02em;
       flex-wrap: wrap;
     }
 
     .header-mascot {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       object-fit: contain;
-      filter: drop-shadow(0 0 1.5px #ffffff) drop-shadow(0 2px 4px rgba(79, 70, 229, 0.18));
+      filter: drop-shadow(0 0 1.5px #ffffff) drop-shadow(0 2px 5px rgba(108, 92, 231, 0.22));
     }
 
     .role-tag {
       font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
+      font-weight: 700;
+      padding: 2px 9px;
       border-radius: 999px;
       background: var(--surface-muted);
       color: var(--muted);
@@ -246,7 +286,7 @@
     .sync-tag {
       font-size: 11px;
       font-weight: 600;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       background: var(--ok-bg);
       color: var(--ok-text);
@@ -273,19 +313,18 @@
       height: 35px;
       padding: 0;
       border-radius: 50%;
-      background: var(--point);
+      background: linear-gradient(135deg, #6c5ce7 0%, #ff7eb6 100%);
       color: #ffffff;
       border: none;
       font-size: 20px;
       line-height: 1;
       display: grid;
       place-items: center;
-      box-shadow: 0 2px 8px rgba(91, 77, 245, 0.25);
+      box-shadow: 0 3px 10px rgba(108, 92, 231, 0.28);
     }
 
     .plus-btn:hover {
-      background: #4b3ce0;
-      transform: translateY(-1px) scale(1.03);
+      transform: translateY(-1px) scale(1.04);
     }
 
     /* 본문 레이아웃 */
@@ -294,7 +333,7 @@
       z-index: 5;
       max-width: 980px;
       margin: 0 auto;
-      padding: 20px 18px 88px;
+      padding: 20px 18px 92px;
     }
 
     .tabs {
@@ -302,7 +341,7 @@
       padding: 4px;
       background: var(--surface-muted);
       border: 1px solid var(--line);
-      border-radius: 12px;
+      border-radius: 13px;
       gap: 3px;
       margin-bottom: 16px;
       flex-wrap: wrap;
@@ -328,25 +367,26 @@
       background: var(--surface);
       color: var(--text);
       border-color: var(--line);
-      font-weight: 600;
-      box-shadow: 0 1px 2px rgba(17, 19, 24, 0.05);
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(24, 21, 40, 0.05);
     }
 
     .summary-bar {
+      position: relative;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px 18px;
-      padding: 11px 16px;
-      background: rgba(255, 255, 255, 0.92);
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(8px);
-      border: 1px solid var(--line);
-      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 15px;
       margin-bottom: 16px;
       font-size: 13px;
       color: var(--muted);
-      box-shadow: 0 1px 2px rgba(17, 19, 24, 0.03);
+      box-shadow: 0 4px 14px rgba(92, 74, 173, 0.05);
     }
 
     .summary-stats {
@@ -359,7 +399,8 @@
 
     .summary-hint {
       font-size: 12px;
-      color: var(--muted);
+      color: var(--point);
+      font-weight: 600;
     }
 
     .party-list {
@@ -369,21 +410,22 @@
     }
 
     .party-card {
-      background: rgba(255, 255, 255, 0.94);
+      position: relative;
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(8px);
-      border: 1px solid var(--line);
-      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
       padding: 15px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      box-shadow: 0 1px 2px rgba(17, 19, 24, 0.03);
+      box-shadow: 0 3px 12px rgba(92, 74, 173, 0.04);
       transition: transform 0.22s var(--ease-out), box-shadow 0.22s var(--ease-out), border-color 0.22s var(--ease-out);
     }
 
     .party-card:hover {
       border-color: var(--line-strong);
-      box-shadow: 0 8px 20px rgba(17, 19, 24, 0.06);
+      box-shadow: 0 10px 22px rgba(92, 74, 173, 0.09);
       transform: translateY(-2px);
     }
 
@@ -394,11 +436,11 @@
       gap: 8px;
     }
 
-    .party-title { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; }
+    .party-title { font-weight: 800; font-size: 14px; letter-spacing: -0.01em; }
 
     .badge {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 2px 9px;
       border-radius: 999px;
     }
@@ -415,7 +457,7 @@
 
     .slot-chip {
       border: 1px solid var(--line);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 8px 9px;
       background: var(--surface-subtle);
       display: flex;
@@ -446,7 +488,7 @@
     .slot-job {
       font-size: 11px;
       color: var(--muted);
-      font-weight: 500;
+      font-weight: 600;
       flex-shrink: 0;
     }
 
@@ -484,18 +526,18 @@
     }
 
     .panel {
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(8px);
-      border: 1px solid var(--line);
-      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
       padding: 16px;
-      box-shadow: 0 1px 2px rgba(17, 19, 24, 0.03);
+      box-shadow: 0 4px 14px rgba(92, 74, 173, 0.04);
     }
 
     .bulk-box {
       background: var(--surface-subtle);
       border: 1px solid var(--line);
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 12px 14px;
       margin-bottom: 14px;
     }
@@ -523,7 +565,7 @@
     .sticker-card {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 11px;
+      border-radius: 12px;
       padding: 10px;
       display: flex;
       flex-direction: column;
@@ -537,13 +579,13 @@
       height: 78px;
       object-fit: contain;
       background:
-        linear-gradient(45deg, #eceaf6 25%, transparent 25%),
-        linear-gradient(-45deg, #eceaf6 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #eceaf6 75%),
-        linear-gradient(-45deg, transparent 75%, #eceaf6 75%);
+        linear-gradient(45deg, #efeaff 25%, transparent 25%),
+        linear-gradient(-45deg, #efeaff 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #efeaff 75%),
+        linear-gradient(-45deg, transparent 75%, #efeaff 75%);
       background-size: 12px 12px;
       background-position: 0 0, 0 6px, 6px -6px, -6px 0;
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 4px;
       border: 1px solid var(--line);
     }
@@ -715,7 +757,7 @@
       border-radius: 8px;
       z-index: 0;
       pointer-events: none;
-      box-shadow: 0 1px 3px rgba(17, 19, 24, 0.08);
+      box-shadow: 0 1px 3px rgba(24, 21, 40, 0.08);
       transition:
         transform 0.26s var(--ease-glide),
         width 0.26s var(--ease-glide),
@@ -745,7 +787,7 @@
     .job-btn.active {
       background: transparent;
       color: var(--text);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .job-btn.active:hover:not(:disabled) {
@@ -833,7 +875,7 @@
       position: fixed;
       inset: 0;
       z-index: 40;
-      background: rgba(17, 19, 24, 0.38);
+      background: rgba(24, 21, 40, 0.38);
       backdrop-filter: blur(5px);
       -webkit-backdrop-filter: blur(5px);
       display: flex;
@@ -848,10 +890,10 @@
       max-height: 90dvh;
       overflow-y: auto;
       background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 16px;
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
       padding: 20px;
-      box-shadow: 0 20px 48px rgba(17, 19, 24, 0.16);
+      box-shadow: 0 20px 48px rgba(24, 21, 40, 0.16);
     }
 
     .modal-head {
@@ -864,7 +906,7 @@
     .modal-head h3 {
       margin: 0;
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -0.01em;
     }
 
@@ -894,7 +936,7 @@
 
     .pick-slot {
       border: 1px dashed var(--line-strong);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 8px 9px;
       min-height: 62px;
       background: var(--surface-subtle);
@@ -909,7 +951,7 @@
       border-style: solid;
       border-color: var(--line);
       background: var(--surface);
-      box-shadow: 0 1px 2px rgba(17, 19, 24, 0.04);
+      box-shadow: 0 1px 2px rgba(24, 21, 40, 0.04);
     }
 
     .pick-slot-main {
@@ -963,7 +1005,7 @@
     .member-card {
       text-align: left;
       padding: 8px 10px;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid var(--line);
       background: var(--surface);
       display: flex;
@@ -974,18 +1016,18 @@
     .member-card:hover:not(:disabled) {
       transform: translateY(-1px);
       border-color: var(--line-strong);
-      box-shadow: 0 3px 10px rgba(17, 19, 24, 0.05);
+      box-shadow: 0 3px 10px rgba(24, 21, 40, 0.05);
     }
 
     .member-card.selected {
       background: var(--point);
       color: #ffffff;
       border-color: var(--point);
-      box-shadow: 0 3px 10px rgba(91, 77, 245, 0.22);
+      box-shadow: 0 3px 10px rgba(108, 92, 231, 0.24);
     }
 
-    .member-card.selected .mc-sub { color: rgba(255, 255, 255, 0.82); }
-    .member-card.selected .avatar { border-color: rgba(255, 255, 255, 0.35); }
+    .member-card.selected .mc-sub { color: rgba(255, 255, 255, 0.85); }
+    .member-card.selected .avatar { border-color: rgba(255, 255, 255, 0.4); }
 
     .member-card.assigned {
       background: var(--surface-subtle);
@@ -1057,32 +1099,30 @@
       padding: 40px 18px;
       text-align: center;
       color: var(--muted);
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-      }
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
     }
   </style>
 </head>
 <body>
-  <!-- 배경에 귀엽게 얹히는 캐릭터·정령·칵테일 스티커 -->
-  <div class="bg-mascot-layer" aria-hidden="true">
-    <img id="bgPetImg" class="mascot-sticker mascot-pet hidden" alt="" />
-    <img id="bgCharImg" class="mascot-sticker mascot-char hidden" alt="" />
-    <img id="bgDrinkImg" class="mascot-sticker mascot-drink hidden" alt="" />
+  <!-- 배경에 귀엽게 얹히는 캐릭터·정령·칵테일 & 말풍선/반짝이 장식 -->
+  <div class="bg-mascot-layer" id="bgMascotLayer" aria-hidden="true">
+    <span class="deco-sparkle s1">✦</span>
+    <span class="deco-sparkle s2">✧</span>
+    <span class="deco-sparkle s3">♡</span>
+    <span class="deco-bubble b1">파티 짜자!</span>
+    <span class="deco-bubble b2">냠냠~</span>
+    <img id="bgPetImg" class="mascot-sticker mascot-pet" alt="" />
+    <img id="bgCharImg" class="mascot-sticker mascot-char" alt="" />
+    <img id="bgDrinkImg" class="mascot-sticker mascot-drink" alt="" />
   </div>
 
   <div id="app">
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
-          <img id="headerMascotImg" class="header-mascot hidden" alt="" />
+          <img id="headerMascotImg" class="header-mascot" alt="" />
           <span>4인 챌린지</span>
           <span class="role-tag" id="roleBadge">길드원</span>
           <span class="sync-tag local" id="syncBadge">로컬 전용</span>
@@ -1112,38 +1152,39 @@
       <section id="tab-roster" class="panel hidden">
         <div class="bulk-box">
           <div class="bulk-head">
-            <strong>캐릭터 윤곽선 누끼 &amp; 배경 스티커</strong>
-            <span>전신 스샷이나 얼굴/귀 확대 스샷 모두 윤곽선을 따라 배경만 깔끔하게 따내어 배치해줘</span>
+            <strong>귀여운 배경 장식 스튜디오</strong>
+            <span>기본 귀요미 캐릭터 장식이 바로 적용돼 있고, 스샷을 넣으면 배경을 따서 스티커로 바꿔줘</span>
           </div>
           <div class="bulk-foot" style="margin-top:0;">
-            <input type="file" id="decorSourceInput" accept="image/*" style="font-size:12px; max-width:260px;" />
+            <input type="file" id="decorSourceInput" accept="image/*" style="font-size:12px; max-width:250px;" />
             <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--muted);">
               누끼 감도
-              <input type="range" id="bgCutTolerance" min="16" max="72" value="34" style="width:90px; padding:0;" />
-              <span id="bgCutTolVal" class="num">34</span>
+              <input type="range" id="bgCutTolerance" min="16" max="75" value="36" style="width:86px; padding:0;" />
+              <span id="bgCutTolVal" class="num">36</span>
             </label>
-            <button type="button" id="resetDecorBtn">배경 장식 끄기</button>
+            <button type="button" id="useCutePresetBtn">기본 귀요미 장식</button>
+            <button type="button" id="resetDecorBtn">장식 숨기기</button>
           </div>
-          <div class="sticker-grid hidden" id="stickerGrid">
+          <div class="sticker-grid" id="stickerGrid">
             <div class="sticker-card">
-              <img id="stickerCharPreview" class="sticker-thumb" alt="캐릭터 스티커" />
-              <span style="font-size:12px; font-weight:600;">캐릭터 컷</span>
+              <img id="stickerCharPreview" class="sticker-thumb" alt="캐릭터 장식" />
+              <span style="font-size:12px; font-weight:700;">보라귀 캐릭터</span>
               <div class="sticker-actions">
                 <button type="button" data-toggle-decor="char">배경 표시</button>
                 <button type="button" data-dl-decor="char">PNG 저장</button>
               </div>
             </div>
             <div class="sticker-card">
-              <img id="stickerPetPreview" class="sticker-thumb" alt="정령 스티커" />
-              <span style="font-size:12px; font-weight:600;">정령(펫) 컷</span>
+              <img id="stickerPetPreview" class="sticker-thumb" alt="정령 장식" />
+              <span style="font-size:12px; font-weight:700;">꼬마 정령</span>
               <div class="sticker-actions">
                 <button type="button" data-toggle-decor="pet">배경 표시</button>
                 <button type="button" data-dl-decor="pet">PNG 저장</button>
               </div>
             </div>
             <div class="sticker-card">
-              <img id="stickerDrinkPreview" class="sticker-thumb" alt="칵테일 스티커" />
-              <span style="font-size:12px; font-weight:600;">칵테일 컷</span>
+              <img id="stickerDrinkPreview" class="sticker-thumb" alt="칵테일 장식" />
+              <span style="font-size:12px; font-weight:700;">블루 칵테일</span>
               <div class="sticker-actions">
                 <button type="button" data-toggle-decor="drink">배경 표시</button>
                 <button type="button" data-dl-decor="drink">PNG 저장</button>
@@ -1364,7 +1405,7 @@
     const DB_PATH = 'guild_challenge_state_v7';
 
     const STORAGE_KEY = 'guild_challenge_v7';
-    const DECOR_KEY = 'guild_challenge_decor_v2';
+    const DECOR_KEY = 'guild_challenge_decor_v3';
     const DEVICE_KEY = 'guild_challenge_device_id';
     const JOBS = ['기사', '투사', '주술사', '현자'];
 
@@ -1389,6 +1430,65 @@
       ['암천', '투사', '3.98M'], ['야만인', '투사', '3.95M'], ['두광', '주술사', '3.81M'],
       ['강자', '주술사', '3.78M'], ['슈욱', '주술사', '3.7M'], ['칼리오페', '현자', '3.19M']
     ];
+
+    /* 기본으로 깔리는 귀여운 보라귀 캐릭터 · 꼬마 정령 · 블루 칵테일 장식 SVG */
+    function svgToDataUrl(svg) {
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.trim())}`;
+    }
+
+    const CUTE_PRESETS = {
+      char: svgToDataUrl(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 200">
+          <path d="M56 155 C32 162, 18 176, 26 186 C34 194, 58 176, 72 164 Z" fill="#3730a3" stroke="#1e1b4b" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M62 158 C42 168, 30 180, 35 185" fill="none" stroke="#818cf8" stroke-width="3" stroke-linecap="round"/>
+          <path d="M52 72 L38 14 L78 52 Z" fill="#2563eb" stroke="#1e1b4b" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M126 72 L144 18 L104 54 Z" fill="#2563eb" stroke="#1e1b4b" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M44 64 L54 74 L64 64 L72 74" fill="#eef2ff" stroke="#1e1b4b" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M108 66 L118 75 L128 65 L136 74" fill="#eef2ff" stroke="#1e1b4b" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M36 105 C36 56, 144 56, 144 105 C144 134, 128 146, 90 146 C52 146, 36 134, 36 105 Z" fill="#5b4df5" stroke="#1e1b4b" stroke-width="5"/>
+          <path d="M46 112 C46 78, 134 78, 134 112 C134 132, 118 140, 90 140 C62 140, 46 132, 46 112 Z" fill="#fff7f9" stroke="#1e1b4b" stroke-width="4.5"/>
+          <path d="M42 96 C48 66, 86 64, 94 86 C104 66, 138 72, 140 100 C128 96, 118 98, 112 106 C104 94, 82 94, 74 108 C64 96, 52 96, 42 96 Z" fill="#6d5dfc" stroke="#1e1b4b" stroke-width="4.5" stroke-linejoin="round"/>
+          <ellipse cx="62" cy="116" rx="9" ry="5" fill="#ff9ebb" opacity="0.65"/>
+          <ellipse cx="118" cy="116" rx="9" ry="5" fill="#ff9ebb" opacity="0.65"/>
+          <circle cx="71" cy="107" r="8.5" fill="#312e81"/>
+          <circle cx="109" cy="107" r="8.5" fill="#312e81"/>
+          <circle cx="68" cy="104" r="3.2" fill="#ffffff"/>
+          <circle cx="106" cy="104" r="3.2" fill="#ffffff"/>
+          <path d="M85 123 Q90 131 95 123 Z" fill="#ff8fab" stroke="#1e1b4b" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M58 145 L122 145 L130 184 L50 184 Z" fill="#272438" stroke="#1e1b4b" stroke-width="5" stroke-linejoin="round"/>
+          <polygon points="74,145 106,145 90,166" fill="#ffffff" stroke="#1e1b4b" stroke-width="3.5"/>
+          <path d="M77 151 L90 160 L103 151 L98 166 L82 166 Z" fill="#4f46e5" stroke="#1e1b4b" stroke-width="3"/>
+        </svg>
+      `),
+      pet: svgToDataUrl(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 130">
+          <path d="M22 76 C14 48, 44 26, 70 28 C96 26, 126 48, 118 76 C126 88, 112 100, 96 96 L44 96 C28 100, 14 88, 22 76 Z" fill="#7c6fa0" stroke="#231f38" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M44 46 L36 24 L54 40 Z" fill="#2b2640" stroke="#231f38" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M96 46 L104 24 L86 40 Z" fill="#2b2640" stroke="#231f38" stroke-width="4" stroke-linejoin="round"/>
+          <ellipse cx="70" cy="68" rx="34" ry="26" fill="#e5e7f5" stroke="#231f38" stroke-width="4"/>
+          <path d="M70 46 L73 54 L70 62 L67 54 Z" fill="#67e8f9"/>
+          <ellipse cx="56" cy="70" rx="7" ry="5" fill="#312e81"/>
+          <ellipse cx="84" cy="70" rx="7" ry="5" fill="#312e81"/>
+          <circle cx="54" cy="68" r="2.2" fill="#ffffff"/>
+          <circle cx="82" cy="68" r="2.2" fill="#ffffff"/>
+          <path d="M66 78 Q70 82 74 78" fill="none" stroke="#231f38" stroke-width="3" stroke-linecap="round"/>
+          <rect x="44" y="96" width="12" height="16" rx="5" fill="#3b3554" stroke="#231f38" stroke-width="4"/>
+          <rect x="84" y="96" width="12" height="16" rx="5" fill="#3b3554" stroke="#231f38" stroke-width="4"/>
+        </svg>
+      `),
+      drink: svgToDataUrl(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 130">
+          <path d="M72 16 L56 54" stroke="#231f38" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="76" cy="24" r="14" fill="#a3e635" stroke="#231f38" stroke-width="4"/>
+          <circle cx="76" cy="24" r="8" fill="#ecfccb"/>
+          <path d="M24 44 L86 44 L80 86 C78 96, 32 96, 30 86 Z" fill="#eef4ff" stroke="#231f38" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M28 62 L82 62 L79 84 C77 92, 33 92, 31 84 Z" fill="#818cf8" opacity="0.72"/>
+          <path d="M55 95 L55 116 M34 116 L76 116" stroke="#231f38" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="42" cy="74" r="3" fill="#ffffff" opacity="0.85"/>
+          <circle cx="64" cy="70" r="2.2" fill="#ffffff" opacity="0.85"/>
+        </svg>
+      `)
+    };
 
     function getDeviceId() {
       let id = localStorage.getItem(DEVICE_KEY);
@@ -1464,7 +1564,16 @@
     function loadDecorState() {
       try {
         const raw = localStorage.getItem(DECOR_KEY);
-        if (!raw) return { char: '', pet: '', drink: '', showChar: true, showPet: true, showDrink: true };
+        if (!raw) {
+          return {
+            char: CUTE_PRESETS.char,
+            pet: CUTE_PRESETS.pet,
+            drink: CUTE_PRESETS.drink,
+            showChar: true,
+            showPet: true,
+            showDrink: true
+          };
+        }
         const p = JSON.parse(raw);
         return {
           char: p.char || '',
@@ -1475,7 +1584,14 @@
           showDrink: p.showDrink !== false
         };
       } catch {
-        return { char: '', pet: '', drink: '', showChar: true, showPet: true, showDrink: true };
+        return {
+          char: CUTE_PRESETS.char,
+          pet: CUTE_PRESETS.pet,
+          drink: CUTE_PRESETS.drink,
+          showChar: true,
+          showPet: true,
+          showDrink: true
+        };
       }
     }
 
@@ -1511,11 +1627,15 @@
       const bgPet = $('bgPetImg');
       const bgDrink = $('bgDrinkImg');
       const headerMascot = $('headerMascotImg');
-      const grid = $('stickerGrid');
+      const layer = $('bgMascotLayer');
 
-      const hasAny = Boolean(decor.char || decor.pet || decor.drink);
-      if (grid) {
-        grid.classList.toggle('hidden', !hasAny);
+      const anyVisible = Boolean(
+        (decor.char && decor.showChar) ||
+        (decor.pet && decor.showPet) ||
+        (decor.drink && decor.showDrink)
+      );
+      if (layer) {
+        layer.classList.toggle('hidden', !anyVisible);
       }
 
       if (decor.char && decor.showChar) {
@@ -1549,20 +1669,16 @@
         headerMascot.classList.add('hidden');
       }
 
-      if (hasAny) {
-        if (decor.char) $('stickerCharPreview').src = decor.char;
-        if (decor.pet) $('stickerPetPreview').src = decor.pet;
-        if (decor.drink) $('stickerDrinkPreview').src = decor.drink;
-      }
+      if ($('stickerCharPreview')) $('stickerCharPreview').src = decor.char || CUTE_PRESETS.char;
+      if ($('stickerPetPreview')) $('stickerPetPreview').src = decor.pet || CUTE_PRESETS.pet;
+      if ($('stickerDrinkPreview')) $('stickerDrinkPreview').src = decor.drink || CUTE_PRESETS.drink;
     }
 
-    /* 캐릭터 어두운 윤곽선(잉크 라인)을 장벽으로 삼아 배경만 정확히 따내는 함수 */
     function isInkBorder(r, g, b) {
       const luma = 0.299 * r + 0.587 * g + 0.114 * b;
       const maxC = Math.max(r, g, b);
       const minC = Math.min(r, g, b);
       const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
-      // 진한 검정/다크네이비 윤곽선 판별
       return luma < 72 && sat < 0.55;
     }
 
@@ -1584,7 +1700,6 @@
       const imgData = ctx.getImageData(0, 0, sw, sh);
       const d = imgData.data;
 
-      // 상단·좌우 외곽 샘플로 하늘/배경 기준색 수집
       const bgSamples = [];
       for (let x = 0; x < sw; x += 4) {
         const i = x * 4;
@@ -1611,7 +1726,6 @@
         const r = d[i], g = d[i + 1], b = d[i + 2];
         if (isInkBorder(r, g, b)) return false;
 
-        // 진한 파랑/보라 머리·귀나 흰색 얼굴/셔츠 하이라이트는 배경으로 오인하지 않도록 보호
         const maxC = Math.max(r, g, b);
         const minC = Math.min(r, g, b);
         const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
@@ -1625,7 +1739,6 @@
         return false;
       }
 
-      // 4면 외곽에서 flood-fill 시작(윤곽선 내부는 침투 불가)
       for (let x = 0; x < sw; x++) {
         const t = x;
         const bIdx = (sh - 1) * sw + x;
@@ -1664,7 +1777,6 @@
         }
       }
 
-      // 불투명 픽셀 기준 타이트 크롭으로 여백 정리
       let minX = sw, minY = sh, maxX = -1, maxY = -1;
       for (let y = 0; y < sh; y++) {
         for (let x = 0; x < sw; x++) {
@@ -1698,19 +1810,18 @@
 
     function rebuildDecorFromImage(img) {
       if (!img) return;
-      const tol = Number($('bgCutTolerance').value || 34);
+      const tol = Number($('bgCutTolerance').value || 36);
       const ratio = img.naturalWidth / Math.max(1, img.naturalHeight);
       const isCloseCrop = ratio > 0.72 && ratio < 1.05;
 
       if (isCloseCrop) {
-        // 얼굴·귀 위주 크롭 스샷에도 캐릭터가 꽉 차게 추출[cite: 10]
         decor.char = cutStickerFromSource(img, 0.02, 0.03, 0.92, 0.96, tol);
-        decor.pet = '';
-        decor.drink = cutStickerFromSource(img, 0.76, 0.42, 0.24, 0.56, tol);
+        decor.pet = CUTE_PRESETS.pet;
+        decor.drink = cutStickerFromSource(img, 0.76, 0.42, 0.24, 0.56, tol) || CUTE_PRESETS.drink;
       } else {
         decor.char = cutStickerFromSource(img, 0.10, 0.06, 0.76, 0.72, tol);
-        decor.pet = cutStickerFromSource(img, 0.06, 0.44, 0.34, 0.36, tol);
-        decor.drink = cutStickerFromSource(img, 0.72, 0.24, 0.24, 0.24, tol);
+        decor.pet = cutStickerFromSource(img, 0.06, 0.44, 0.34, 0.36, tol) || CUTE_PRESETS.pet;
+        decor.drink = cutStickerFromSource(img, 0.72, 0.24, 0.24, 0.24, tol) || CUTE_PRESETS.drink;
       }
 
       decor.showChar = Boolean(decor.char);
@@ -1740,13 +1851,36 @@
       e.target.value = '';
     });
 
+    $('useCutePresetBtn').addEventListener('click', () => {
+      lastDecorImg = null;
+      decor = {
+        char: CUTE_PRESETS.char,
+        pet: CUTE_PRESETS.pet,
+        drink: CUTE_PRESETS.drink,
+        showChar: true,
+        showPet: true,
+        showDrink: true
+      };
+      saveDecor();
+      renderDecorUi();
+    });
+
     $('stickerGrid').addEventListener('click', (e) => {
       const toggleBtn = e.target.closest('button[data-toggle-decor]');
       if (toggleBtn) {
         const key = toggleBtn.dataset.toggleDecor;
-        if (key === 'char') decor.showChar = !decor.showChar;
-        if (key === 'pet') decor.showPet = !decor.showPet;
-        if (key === 'drink') decor.showDrink = !decor.showDrink;
+        if (key === 'char') {
+          if (!decor.char) decor.char = CUTE_PRESETS.char;
+          decor.showChar = !decor.showChar;
+        }
+        if (key === 'pet') {
+          if (!decor.pet) decor.pet = CUTE_PRESETS.pet;
+          decor.showPet = !decor.showPet;
+        }
+        if (key === 'drink') {
+          if (!decor.drink) decor.drink = CUTE_PRESETS.drink;
+          decor.showDrink = !decor.showDrink;
+        }
         saveDecor();
         renderDecorUi();
         return;
@@ -1755,17 +1889,19 @@
       const dlBtn = e.target.closest('button[data-dl-decor]');
       if (dlBtn) {
         const key = dlBtn.dataset.dlDecor;
-        const dataUrl = decor[key];
+        const dataUrl = decor[key] || CUTE_PRESETS[key];
         if (!dataUrl) return;
         const a = document.createElement('a');
         a.href = dataUrl;
-        a.download = `sticker_${key}.png`;
+        a.download = `cute_${key}.png`;
         a.click();
       }
     });
 
     $('resetDecorBtn').addEventListener('click', () => {
-      decor = { char: '', pet: '', drink: '', showChar: false, showPet: false, showDrink: false };
+      decor.showChar = false;
+      decor.showPet = false;
+      decor.showDrink = false;
       saveDecor();
       renderDecorUi();
     });
@@ -2761,7 +2897,7 @@
           <span>승인 <strong>${approvedCount}</strong>팀</span>
           <span>대기 <strong>${pendingCount}</strong>팀</span>
         </div>
-        <span class="summary-hint">오른쪽 위 + 버튼으로 파티 신청</span>
+        <span class="summary-hint">✦ + 버튼으로 파티 신청</span>
       `;
 
       if (state.parties.length === 0) {
