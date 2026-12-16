@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>길드 4인 챌린지 신청</title>
+  <style>
+    :root {
+      --bg: #f6f6f4;
+      --surface: #ffffff;
+      --surface-muted: #efefec;
+      --text: #161615;
+      --muted: #686862;
+      --line: #e3e3de;
+      --accent: #161615;
+      --accent-text: #ffffff;
+      --ok-bg: #eef7f1;
+      --ok-text: #1c6b3d;
+      --warn-bg: #fbf5e6;
+      --warn-text: #835900;
+      --bad-bg: #fdf0ef;
+      --bad-text: #9e2720;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 8px 12px;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    button:hover:not(:disabled) { background: var(--surface-muted); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    button.primary:hover:not(:disabled) { opacity: 0.9; background: var(--accent); }
+
+    button.danger {
+      color: var(--bad-text);
+      border-color: #f1c7c4;
+      background: #fff9f9;
+    }
+
+    input, select {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--text); }
+
+    /* 접속 게이트 */
+    #gate {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .gate-box {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .gate-title {
+      margin: 0 0 14px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .code-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .code-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .gate-err {
+      min-height: 18px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--bad-text);
+    }
+
+    /* 상단 헤더 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 246, 244, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+
+    .role-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .plus-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      font-size: 20px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+    }
+
+    .plus-btn:hover { opacity: 0.9; background: var(--accent); }
+
+    /* 본문 레이아웃 */
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 16px 64px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 6px 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .summary-bar strong { color: var(--text); }
+
+    /* 신청 파티 목록 */
+    .party-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .party-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .party-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .party-title { font-weight: 700; font-size: 14px; }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .badge.pending { background: var(--warn-bg); color: var(--warn-text); }
+    .badge.approved { background: var(--ok-bg); color: var(--ok-text); }
+    .badge.rejected { background: var(--bad-bg); color: var(--bad-text); }
+
+    .party-slots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .slot-chip {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 9px;
+      background: var(--bg);
+    }
+
+    .slot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .slot-job {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .slot-cp {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .party-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .party-btns { display: flex; gap: 6px; }
+    .party-btns button { padding: 5px 9px; font-size: 12px; }
+
+    .reject-note {
+      font-size: 12px;
+      color: var(--bad-text);
+      background: var(--bad-bg);
+      padding: 6px 9px;
+      border-radius: 7px;
+    }
+
+    /* 관리자 명단/타길드/설정 */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .job-tabs {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .job-btn {
+      padding: 5px 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .job-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .roster-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .roster-table th,
+    .roster-table td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .roster-table th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .inline-input {
+      width: 100%;
+      max-width: 150px;
+      padding: 5px 8px;
+      font-size: 13px;
+    }
+
+    .inline-cp {
+      width: 92px;
+      padding: 5px 8px;
+      font-size: 13px;
+    }
+
+    .inline-select {
+      padding: 5px 8px;
+      font-size: 13px;
+    }
+
+    .add-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* 파티 편성 모달 */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(22, 22, 21, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .selected-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .selected-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .pick-slot {
+      border: 1px dashed #c8c8c2;
+      border-radius: 9px;
+      padding: 8px;
+      min-height: 62px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .pick-slot.filled {
+      border-style: solid;
+      border-color: var(--line);
+      background: var(--surface);
+    }
+
+    .pick-slot-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pick-slot-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .rm-slot {
+      border: none;
+      background: transparent;
+      padding: 0 4px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .member-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+      margin-bottom: 16px;
+    }
+
+    .member-card {
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .member-card.selected {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .member-card.selected .mc-sub { color: rgba(255, 255, 255, 0.75); }
+
+    .mc-name {
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mc-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .quick-guest {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px;
+      background: var(--bg);
+      border-radius: 9px;
+      margin-bottom: 14px;
+    }
+
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .confirm-box {
+      max-width: 360px;
+    }
+
+    .confirm-msg {
+      margin: 0 0 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    .empty {
+      padding: 36px 16px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 접속 코드 입력 화면 -->
+  <section id="gate">
+    <form class="gate-box" id="gateForm">
+      <h1 class="gate-title">챌린지 신청</h1>
+      <div class="code-row">
+        <input type="password" id="codeInput" placeholder="접속 코드" autocomplete="off" required />
+        <button type="submit" class="primary">입장</button>
+      </div>
+      <div class="gate-err" id="gateErr"></div>
+    </form>
+  </section>
+
+  <!-- 메인 앱 -->
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span>4인 챌린지</span>
+          <span class="role-tag" id="roleBadge">길드원</span>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="plus-btn" id="plusBtn" title="추가">+</button>
+          <button type="button" id="logoutBtn">나가기</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <nav class="tabs" id="navTabs">
+        <button type="button" class="tab-btn active" data-tab="parties">신청 현황</button>
+        <button type="button" class="tab-btn admin-only hidden" data-tab="roster">길드원 · 투력</button>
+        <button type="button" class="tab-btn admin-only hidden" data-tab="guest">타길드 관리</button>
+        <button type="button" class="tab-btn admin-only hidden" data-tab="codes">코드 설정</button>
+      </nav>
+
+      <!-- 신청 현황 탭 -->
+      <section id="tab-parties">
+        <div class="summary-bar" id="summaryBar"></div>
+        <div class="party-list" id="partyList"></div>
+      </section>
+
+      <!-- 관리자: 길드원 및 투력 관리 -->
+      <section id="tab-roster" class="panel hidden">
+        <div class="add-row">
+          <input type="text" id="newGuildName" placeholder="이름" />
+          <select id="newGuildJob">
+            <option value="기사">기사</option>
+            <option value="투사">투사</option>
+            <option value="주술사">주술사</option>
+            <option value="현자">현자</option>
+          </select>
+          <input type="text" id="newGuildCp" placeholder="투력 (예: 4.1M)" style="width:120px" />
+          <button type="button" class="primary" id="addGuildBtn">길드원 추가</button>
+        </div>
+        <div class="toolbar">
+          <div class="job-tabs" data-target="guild">
+            <button type="button" class="job-btn active" data-job="전체">전체</button>
+            <button type="button" class="job-btn" data-job="기사">기사</button>
+            <button type="button" class="job-btn" data-job="투사">투사</button>
+            <button type="button" class="job-btn" data-job="주술사">주술사</button>
+            <button type="button" class="job-btn" data-job="현자">현자</button>
+          </div>
+          <input type="search" id="guildSearch" placeholder="이름 검색" style="margin-left:auto; width:150px" />
+        </div>
+        <table class="roster-table">
+          <thead>
+            <tr>
+              <th>이름</th>
+              <th>직업</th>
+              <th>투력</th>
+              <th>상태</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="guildTbody"></tbody>
+        </table>
+      </section>
+
+      <!-- 관리자: 타길드 직업별 무제한 추가/관리 -->
+      <section id="tab-guest" class="panel hidden">
+        <div class="add-row">
+          <input type="text" id="newGuestName" placeholder="타길드 이름" />
+          <select id="newGuestJob">
+            <option value="현자">현자</option>
+            <option value="주술사">주술사</option>
+            <option value="투사">투사</option>
+            <option value="기사">기사</option>
+          </select>
+          <input type="text" id="newGuestCp" placeholder="예: 4.1M" style="width:120px" />
+          <button type="button" class="primary" id="addGuestBtn">타길드 추가</button>
+        </div>
+        <div class="toolbar">
+          <div class="job-tabs" data-target="guest">
+            <button type="button" class="job-btn active" data-job="전체">전체</button>
+            <button type="button" class="job-btn" data-job="현자">현자</button>
+            <button type="button" class="job-btn" data-job="주술사">주술사</button>
+            <button type="button" class="job-btn" data-job="투사">투사</button>
+            <button type="button" class="job-btn" data-job="기사">기사</button>
+          </div>
+        </div>
+        <table class="roster-table">
+          <thead>
+            <tr>
+              <th>이름</th>
+              <th>직업</th>
+              <th>투력</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="guestTbody"></tbody>
+        </table>
+      </section>
+
+      <!-- 관리자: 접속 코드 변경 -->
+      <section id="tab-codes" class="panel hidden">
+        <div style="display:flex; flex-direction:column; gap:10px; max-width:340px;">
+          <label style="font-size:12px; color:var(--muted);">
+            길드원 코드
+            <input type="text" id="setMemberCode" style="width:100%; margin-top:4px;" />
+          </label>
+          <label style="font-size:12px; color:var(--muted);">
+            관리자 코드
+            <input type="text" id="setAdminCode" style="width:100%; margin-top:4px;" />
+          </label>
+          <div>
+            <button type="button" class="primary" id="saveCodesBtn">코드 저장</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 4인 파티 편성 모달 -->
+  <div class="backdrop hidden" id="partyModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>4인 파티 신청</h3>
+        <button type="button" id="closePartyModal">닫기</button>
+      </div>
+
+      <div class="selected-bar" id="selectedSlots"></div>
+
+      <div class="toolbar">
+        <div class="job-tabs" data-target="picker-source">
+          <button type="button" class="job-btn active" data-src="guild">길드</button>
+          <button type="button" class="job-btn" data-src="guest">타길드</button>
+        </div>
+        <div class="job-tabs" data-target="picker-job">
+          <button type="button" class="job-btn active" data-job="전체">전체</button>
+          <button type="button" class="job-btn" data-job="기사">기사</button>
+          <button type="button" class="job-btn" data-job="투사">투사</button>
+          <button type="button" class="job-btn" data-job="주술사">주술사</button>
+          <button type="button" class="job-btn" data-job="현자">현자</button>
+        </div>
+      </div>
+
+      <!-- 타길드 탭 선택 시 빠른 인원 추가 -->
+      <div class="quick-guest hidden" id="quickGuestBox">
+        <input type="text" id="quickGuestName" placeholder="타길드 이름" style="flex:1; min-width:110px;" />
+        <select id="quickGuestJob">
+          <option value="현자">현자</option>
+          <option value="주술사">주술사</option>
+          <option value="투사">투사</option>
+          <option value="기사">기사</option>
+        </select>
+        <input type="text" id="quickGuestCp" placeholder="예: 4.1M" style="width:105px;" />
+        <button type="button" id="quickGuestAddBtn">추가</button>
+      </div>
+
+      <div class="member-grid" id="pickerGrid"></div>
+
+      <div class="modal-foot">
+        <button type="button" id="cancelPartyModal">취소</button>
+        <button type="button" class="primary" id="submitPartyBtn">신청 완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 확인 / 취소 모달 -->
+  <div class="backdrop hidden" id="confirmModal">
+    <div class="modal confirm-box">
+      <p class="confirm-msg" id="confirmMsg"></p>
+      <div class="modal-foot">
+        <button type="button" id="confirmCancelBtn">취소</button>
+        <button type="button" class="primary" id="confirmOkBtn">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'guild_challenge_v1';
+    const DEVICE_KEY = 'guild_challenge_device_id';
+    const JOBS = ['기사', '투사', '주술사', '현자'];
+
+    const INITIAL_GUILD = [
+      ['키마님', '기사', '7.03M'], ['네린', '주술사', '5.27M'], ['단죄', '투사', '5.16M'],
+      ['차워니', '투사', '5.08M'], ['기집', '주술사', '4.83M'], ['Beta', '투사', '4.81M'],
+      ['미네르바', '주술사', '4.79M'], ['호2', '투사', '4.69M'], ['미미', '투사', '4.45M'],
+      ['심해덤', '기사', '4.43M'], ['배고파요', '투사', '4.37M'], ['니펠', '현자', '4.21M'],
+      ['도도새', '기사', '4.18M'], ['픽', '주술사', '4.16M'], ['춘향', '주술사', '4.12M'],
+      ['잔비', '기사', '4.11M'], ['분아', '투사', '4.08M'], ['먀', '주술사', '4.06M'],
+      ['챙지', '투사', '4.02M'], ['반타현타', '현자', '3.96M'], ['먀루', '현자', '3.87M'],
+      ['온', '주술사', '3.87M'], ['냠냠프', '주술사', '3.85M'], ['고기만두케리', '투사', '3.84M'],
+      ['오너', '현자', '3.66M'], ['키작은혜연', '기사', '3.66M'], ['늘하', '현자', '3.63M'],
+      ['고순이', '현자', '3.53M'], ['샤키스', '주술사', '3.4M'], ['나냥', '현자', '3.38M'],
+      ['갓재', '투사', '3.37M'], ['구미호77', '투사', '3.35M'], ['월검', '투사', '3.34M'],
+      ['아빠', '현자', '3.26M'], ['네네', '현자', '3.24M'], ['좋단다', '현자', '3.18M'],
+      ['데시데라레', '현자', '3.15M'], ['서두식', '주술사', '3.14M'], ['슨다서', '투사', '3.09M'],
+      ['무적', '기사', '3.07M'], ['욱욱', '주술사', '3.06M'], ['잔내비', '기사', '2.98M'],
+      ['빙설화', '주술사', '2.95M'], ['Tokyo', '기사', '2.94M'], ['유니남편', '투사', '2.88M'],
+      ['샥쇼', '주술사', '2.81M'], ['메오옹', '주술사', '2.72M'], ['큥냥이', '주술사', '2.69M'],
+      ['두광', '주술사', '2.66M'], ['청명_', '투사', '2.46M'], ['암천', '투사', '2.44M'],
+      ['강자', '주술사', '2.42M'], ['야만인', '투사', '2.41M'], ['슈욱', '주술사', '2.41M'],
+      ['수줍은 수증기', '기사', '2.37M'], ['칼리오페', '현자', '2.18M']
+    ];
+
+    function getDeviceId() {
+      let id = localStorage.getItem(DEVICE_KEY);
+      if (!id) {
+        id = 'dev_' + Math.random().toString(36).slice(2, 11);
+        localStorage.setItem(DEVICE_KEY, id);
+      }
+      return id;
+    }
+
+    function createDefaultState() {
+      return {
+        memberCode: '1111',
+        adminCode: '9999',
+        seq: 1000,
+        guild: INITIAL_GUILD.map(([name, job, cp], idx) => ({
+          id: 'g_' + (idx + 1),
+          name,
+          job,
+          cp,
+          active: true
+        })),
+        guest: [],
+        parties: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        return { ...createDefaultState(), ...parsed };
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    const deviceId = getDeviceId();
+    let state = loadState();
+    let role = null; // 'member' | 'admin'
+    let activeTab = 'parties';
+    let guildJobFilter = '전체';
+    let guestJobFilter = '전체';
+    let pickerSrc = 'guild';
+    let pickerJob = '전체';
+    let draftMembers = []; // 최대 4명
+    let confirmResolver = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function nextId(prefix) {
+      state.seq += 1;
+      return `${prefix}_${state.seq}`;
+    }
+
+    function parseCp(val) {
+      const n = parseFloat(String(val || '').replace(/[^\d.]/g, ''));
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function formatCp(val) {
+      const s = String(val || '').trim();
+      if (!s) return '0M';
+      return /[mMkK]$/.test(s) ? s : `${s}M`;
+    }
+
+    function allCandidates() {
+      return [
+        ...state.guild.map((m) => ({ ...m, source: 'guild' })),
+        ...state.guest.map((m) => ({ ...m, source: 'guest', active: true }))
+      ];
+    }
+
+    function findCandidate(id) {
+      return allCandidates().find((m) => m.id === id) || null;
+    }
+
+    function askConfirm(message) {
+      $('confirmMsg').textContent = message;
+      $('confirmModal').classList.remove('hidden');
+      return new Promise((resolve) => {
+        confirmResolver = resolve;
+      });
+    }
+
+    function closeConfirm(result) {
+      $('confirmModal').classList.add('hidden');
+      if (confirmResolver) {
+        const fn = confirmResolver;
+        confirmResolver = null;
+        fn(result);
+      }
+    }
+
+    $('confirmOkBtn').addEventListener('click', () => closeConfirm(true));
+    $('confirmCancelBtn').addEventListener('click', () => closeConfirm(false));
+
+    // 접속 코드 처리
+    $('gateForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = $('codeInput').value.trim();
+      if (input === state.adminCode) {
+        role = 'admin';
+      } else if (input === state.memberCode) {
+        role = 'member';
+      } else {
+        $('gateErr').textContent = '코드가 일치하지 않습니다.';
+        return;
+      }
+      $('gateErr').textContent = '';
+      $('codeInput').value = '';
+      enterApp();
+    });
+
+    function enterApp() {
+      $('gate').classList.add('hidden');
+      $('app').classList.remove('hidden');
+      $('roleBadge').textContent = role === 'admin' ? '관리자' : '길드원';
+      document.querySelectorAll('.admin-only').forEach((el) => {
+        el.classList.toggle('hidden', role !== 'admin');
+      });
+      if (role === 'admin') {
+        $('setMemberCode').value = state.memberCode;
+        $('setAdminCode').value = state.adminCode;
+      }
+      switchTab('parties');
+      renderAll();
+    }
+
+    $('logoutBtn').addEventListener('click', () => {
+      role = null;
+      $('app').classList.add('hidden');
+      $('gate').classList.remove('hidden');
+    });
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('#navTabs .tab-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      ['parties', 'roster', 'guest', 'codes'].forEach((name) => {
+        $(`tab-${name}`).classList.toggle('hidden', name !== tab);
+      });
+    }
+
+    $('navTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab-btn');
+      if (btn && !btn.classList.contains('hidden')) switchTab(btn.dataset.tab);
+    });
+
+    // 상단 + 버튼
+    $('plusBtn').addEventListener('click', () => {
+      if (role === 'admin' && activeTab === 'guest') {
+        switchTab('guest');
+        $('newGuestName').focus();
+        return;
+      }
+      if (role === 'admin' && activeTab === 'roster') {
+        $('newGuildName').focus();
+        return;
+      }
+      openPartyModal();
+    });
+
+    // 파티 편성 모달
+    function openPartyModal() {
+      draftMembers = [];
+      pickerSrc = 'guild';
+      pickerJob = '전체';
+      syncPickerTabs();
+      renderDraftSlots();
+      renderPickerGrid();
+      $('partyModal').classList.remove('hidden');
+    }
+
+    function closePartyModal() {
+      $('partyModal').classList.add('hidden');
+    }
+
+    $('closePartyModal').addEventListener('click', closePartyModal);
+    $('cancelPartyModal').addEventListener('click', closePartyModal);
+
+    function syncPickerTabs() {
+      document.querySelectorAll('[data-target="picker-source"] .job-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.src === pickerSrc);
+      });
+      document.querySelectorAll('[data-target="picker-job"] .job-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.job === pickerJob);
+      });
+      $('quickGuestBox').classList.toggle('hidden', pickerSrc !== 'guest');
+    }
+
+    document.querySelector('[data-target="picker-source"]').addEventListener('click', (e) => {
+      const btn = e.target.closest('.job-btn');
+      if (!btn) return;
+      pickerSrc = btn.dataset.src;
+      syncPickerTabs();
+      renderPickerGrid();
+    });
+
+    document.querySelector('[data-target="picker-job"]').addEventListener('click', (e) => {
+      const btn = e.target.closest('.job-btn');
+      if (!btn) return;
+      pickerJob = btn.dataset.job;
+      syncPickerTabs();
+      renderPickerGrid();
+    });
+
+    function renderDraftSlots() {
+      const html = Array.from({ length: 4 }, (_, i) => {
+        const m = draftMembers[i];
+        if (!m) {
+          return `<div class="pick-slot"><span class="pick-slot-sub">슬롯 ${i + 1}</span><span class="pick-slot-sub">비어 있음</span></div>`;
+        }
+        return `
+          <div class="pick-slot filled">
+            <div class="pick-slot-head">
+              <span>${escapeHtml(m.name)}</span>
+              <button type="button" class="rm-slot" data-idx="${i}">×</button>
+            </div>
+            <div class="pick-slot-sub">${escapeHtml(m.job)} · ${escapeHtml(m.cp)}</div>
+          </div>
+        `;
+      }).join('');
+      $('selectedSlots').innerHTML = html;
+    }
+
+    $('selectedSlots').addEventListener('click', (e) => {
+      const btn = e.target.closest('.rm-slot');
+      if (!btn) return;
+      draftMembers.splice(Number(btn.dataset.idx), 1);
+      renderDraftSlots();
+      renderPickerGrid();
+    });
+
+    function renderPickerGrid() {
+      const pool = pickerSrc === 'guild'
+        ? state.guild.filter((m) => m.active)
+        : state.guest;
+      const filtered = pickerJob === '전체'
+        ? pool
+        : pool.filter((m) => m.job === pickerJob);
+
+      const pickedIds = new Set(draftMembers.map((m) => m.id));
+      $('pickerGrid').innerHTML = filtered.map((m) => {
+        const isSel = pickedIds.has(m.id);
+        return `
+          <button type="button" class="member-card ${isSel ? 'selected' : ''}" data-id="${m.id}">
+            <span class="mc-name">${escapeHtml(m.name)}</span>
+            <span class="mc-sub num">${escapeHtml(m.cp)}</span>
+          </button>
+        `;
+      }).join('') || '<div class="pick-slot-sub">대상 인원이 없습니다.</div>';
+    }
+
+    $('pickerGrid').addEventListener('click', (e) => {
+      const card = e.target.closest('.member-card');
+      if (!card) return;
+      const id = card.dataset.id;
+      const idx = draftMembers.findIndex((m) => m.id === id);
+      if (idx >= 0) {
+        draftMembers.splice(idx, 1);
+      } else {
+        if (draftMembers.length >= 4) return;
+        const person = findCandidate(id);
+        if (person) draftMembers.push(person);
+      }
+      renderDraftSlots();
+      renderPickerGrid();
+    });
+
+    // 편성 모달 내 타길드 즉시 추가
+    $('quickGuestAddBtn').addEventListener('click', () => {
+      const name = $('quickGuestName').value.trim();
+      const job = $('quickGuestJob').value;
+      const cp = formatCp($('quickGuestCp').value);
+      if (!name) return;
+      const item = { id: nextId('t'), name, job, cp };
+      state.guest.push(item);
+      saveState();
+      $('quickGuestName').value = '';
+      $('quickGuestCp').value = '';
+      if (draftMembers.length < 4) draftMembers.push(item);
+      renderDraftSlots();
+      renderPickerGrid();
+      renderGuestTable();
+    });
+
+    // 파티 신청 제출 (4직업 누락 검사 -> 확인/취소)
+    $('submitPartyBtn').addEventListener('click', async () => {
+      if (draftMembers.length !== 4) {
+        await askConfirm('4명을 모두 선택해야 신청할 수 있습니다.');
+        return;
+      }
+
+      const presentJobs = new Set(draftMembers.map((m) => m.job));
+      const missingJobs = JOBS.filter((j) => !presentJobs.has(j));
+      if (missingJobs.length > 0) {
+        const ok = await askConfirm(
+          `선택한 4명에 다음 직업이 없습니다:\n${missingJobs.join(', ')}\n\n그래도 신청하시겠습니까?`
+        );
+        if (!ok) return;
+      }
+
+      state.parties.unshift({
+        id: nextId('p'),
+        no: state.parties.length + 1,
+        memberIds: draftMembers.map((m) => m.id),
+        status: 'pending',
+        rejectReason: '',
+        creatorId: deviceId
+      });
+      saveState();
+      closePartyModal();
+      switchTab('parties');
+      renderParties();
+    });
+
+    // 신청 목록 렌더링
+    function renderParties() {
+      const approvedCount = state.parties.filter((p) => p.status === 'approved').length;
+      const pendingCount = state.parties.filter((p) => p.status === 'pending').length;
+      $('summaryBar').innerHTML = `
+        <span>전체 <strong>${state.parties.length}</strong>팀</span>
+        <span>승인 <strong>${approvedCount}</strong>팀</span>
+        <span>대기 <strong>${pendingCount}</strong>팀</span>
+      `;
+
+      if (state.parties.length === 0) {
+        $('partyList').innerHTML = '<div class="empty">등록된 파티가 없습니다.</div>';
+        return;
+      }
+
+      const statusLabel = { pending: '대기', approved: '승인', rejected: '반려' };
+
+      $('partyList').innerHTML = state.parties.map((p) => {
+        const totalCp = p.memberIds.reduce((sum, id) => {
+          const m = findCandidate(id);
+          return sum + parseCp(m ? m.cp : 0);
+        }, 0);
+
+        const slotsHtml = p.memberIds.map((id) => {
+          const m = findCandidate(id) || { name: '삭제됨', job: '-', cp: '0M' };
+          return `
+            <div class="slot-chip">
+              <div class="slot-top">
+                <span>${escapeHtml(m.name)}</span>
+                <span class="slot-job">${escapeHtml(m.job)}</span>
+              </div>
+              <div class="slot-cp num">${escapeHtml(m.cp)}</div>
+            </div>
+          `;
+        }).join('');
+
+        const canCancel = role === 'admin' || p.creatorId === deviceId;
+
+        const adminBtns = role === 'admin' ? `
+          <button type="button" data-action="approve" data-id="${p.id}">승인</button>
+          <button type="button" data-action="reject" data-id="${p.id}">반려</button>
+        ` : '';
+
+        return `
+          <article class="party-card">
+            <div class="party-head">
+              <span class="party-title">파티 #${p.no}</span>
+              <span class="badge ${p.status}">${statusLabel[p.status]}</span>
+            </div>
+            <div class="party-slots">${slotsHtml}</div>
+            ${p.rejectReason ? `<div class="reject-note">반려 사유: ${escapeHtml(p.rejectReason)}</div>` : ''}
+            <div class="party-foot">
+              <span class="num">합계 ${totalCp.toFixed(2)}M</span>
+              <div class="party-btns">
+                ${adminBtns}
+                <button type="button" class="danger" data-action="cancel" data-id="${p.id}" ${canCancel ? '' : 'disabled'}>취소</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    $('partyList').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const { action, id } = btn.dataset;
+      const party = state.parties.find((p) => p.id === id);
+      if (!party) return;
+
+      if (action === 'cancel') {
+        if (role !== 'admin' && party.creatorId !== deviceId) {
+          await askConfirm('본인이 신청한 파티만 취소할 수 있습니다.');
+          return;
+        }
+        const ok = await askConfirm(`파티 #${party.no} 신청을 취소하시겠습니까?`);
+        if (!ok) return;
+        state.parties = state.parties.filter((p) => p.id !== id);
+        saveState();
+        renderParties();
+        return;
+      }
+
+      if (role !== 'admin') return;
+
+      if (action === 'approve') {
+        party.status = 'approved';
+        party.rejectReason = '';
+      } else if (action === 'reject') {
+        const reason = prompt('반려 사유를 입력하세요 (선택):', party.rejectReason || '');
+        if (reason === null) return;
+        party.status = 'rejected';
+        party.rejectReason = reason.trim();
+      }
+      saveState();
+      renderParties();
+    });
+
+    // 관리자: 길드원 추가 / 필터 / 인라인 수정
+    $('addGuildBtn').addEventListener('click', () => {
+      const name = $('newGuildName').value.trim();
+      const job = $('newGuildJob').value;
+      const cp = formatCp($('newGuildCp').value);
+      if (!name) return;
+      state.guild.unshift({ id: nextId('g'), name, job, cp, active: true });
+      $('newGuildName').value = '';
+      $('newGuildCp').value = '';
+      saveState();
+      renderGuildTable();
+    });
+
+    document.querySelector('[data-target="guild"]').addEventListener('click', (e) => {
+      const btn = e.target.closest('.job-btn');
+      if (!btn) return;
+      guildJobFilter = btn.dataset.job;
+      document.querySelectorAll('[data-target="guild"] .job-btn').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      renderGuildTable();
+    });
+
+    $('guildSearch').addEventListener('input', renderGuildTable);
+
+    function renderGuildTable() {
+      const q = $('guildSearch').value.trim().toLowerCase();
+      const rows = state.guild.filter((m) => {
+        const jobOk = guildJobFilter === '전체' || m.job === guildJobFilter;
+        const nameOk = !q || m.name.toLowerCase().includes(q);
+        return jobOk && nameOk;
+      });
+
+      $('guildTbody').innerHTML = rows.map((m) => `
+        <tr data-id="${m.id}">
+          <td><input class="inline-input" data-field="name" value="${escapeAttr(m.name)}" /></td>
+          <td>
+            <select class="inline-select" data-field="job">
+              ${JOBS.map((j) => `<option value="${j}" ${m.job === j ? 'selected' : ''}>${j}</option>`).join('')}
+            </select>
+          </td>
+          <td><input class="inline-cp num" data-field="cp" value="${escapeAttr(m.cp)}" /></td>
+          <td>
+            <button type="button" data-action="toggle-active">${m.active ? '활동' : '휴면'}</button>
+          </td>
+          <td>
+            <button type="button" class="danger" data-action="del-guild">삭제</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    $('guildTbody').addEventListener('change', (e) => {
+      const tr = e.target.closest('tr');
+      if (!tr) return;
+      const m = state.guild.find((x) => x.id === tr.dataset.id);
+      const field = e.target.dataset.field;
+      if (!m || !field) return;
+      if (field === 'name') m.name = e.target.value.trim() || m.name;
+      if (field === 'job') m.job = e.target.value;
+      if (field === 'cp') {
+        m.cp = formatCp(e.target.value);
+        e.target.value = m.cp;
+      }
+      saveState();
+      renderParties();
+    });
+
+    $('guildTbody').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      const tr = e.target.closest('tr');
+      if (!btn || !tr) return;
+      const idx = state.guild.findIndex((x) => x.id === tr.dataset.id);
+      if (idx < 0) return;
+
+      if (btn.dataset.action === 'toggle-active') {
+        state.guild[idx].active = !state.guild[idx].active;
+        saveState();
+        renderGuildTable();
+      } else if (btn.dataset.action === 'del-guild') {
+        const ok = await askConfirm(`'${state.guild[idx].name}' 길드원을 삭제하시겠습니까?`);
+        if (!ok) return;
+        state.guild.splice(idx, 1);
+        saveState();
+        renderGuildTable();
+        renderParties();
+      }
+    });
+
+    // 관리자: 타길드 직업별 무제한 추가/관리
+    $('addGuestBtn').addEventListener('click', () => {
+      const name = $('newGuestName').value.trim();
+      const job = $('newGuestJob').value;
+      const cp = formatCp($('newGuestCp').value);
+      if (!name) return;
+      state.guest.push({ id: nextId('t'), name, job, cp });
+      $('newGuestName').value = '';
+      $('newGuestCp').value = '';
+      saveState();
+      renderGuestTable();
+    });
+
+    document.querySelector('[data-target="guest"]').addEventListener('click', (e) => {
+      const btn = e.target.closest('.job-btn');
+      if (!btn) return;
+      guestJobFilter = btn.dataset.job;
+      document.querySelectorAll('[data-target="guest"] .job-btn').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      renderGuestTable();
+    });
+
+    function renderGuestTable() {
+      const rows = guestJobFilter === '전체'
+        ? state.guest
+        : state.guest.filter((m) => m.job === guestJobFilter);
+
+      $('guestTbody').innerHTML = rows.map((m) => `
+        <tr data-id="${m.id}">
+          <td><input class="inline-input" data-field="name" value="${escapeAttr(m.name)}" /></td>
+          <td>
+            <select class="inline-select" data-field="job">
+              ${['현자', '주술사', '투사', '기사'].map((j) => `<option value="${j}" ${m.job === j ? 'selected' : ''}>${j}</option>`).join('')}
+            </select>
+          </td>
+          <td><input class="inline-cp num" data-field="cp" value="${escapeAttr(m.cp)}" /></td>
+          <td><button type="button" class="danger" data-action="del-guest">삭제</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" style="color:var(--muted)">등록된 타길드 인원이 없습니다.</td></tr>';
+    }
+
+    $('guestTbody').addEventListener('change', (e) => {
+      const tr = e.target.closest('tr');
+      if (!tr) return;
+      const m = state.guest.find((x) => x.id === tr.dataset.id);
+      const field = e.target.dataset.field;
+      if (!m || !field) return;
+      if (field === 'name') m.name = e.target.value.trim() || m.name;
+      if (field === 'job') m.job = e.target.value;
+      if (field === 'cp') {
+        m.cp = formatCp(e.target.value);
+        e.target.value = m.cp;
+      }
+      saveState();
+      renderParties();
+    });
+
+    $('guestTbody').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action="del-guest"]');
+      const tr = e.target.closest('tr');
+      if (!btn || !tr) return;
+      state.guest = state.guest.filter((x) => x.id !== tr.dataset.id);
+      saveState();
+      renderGuestTable();
+      renderParties();
+    });
+
+    // 코드 설정 저장
+    $('saveCodesBtn').addEventListener('click', async () => {
+      const mCode = $('setMemberCode').value.trim();
+      const aCode = $('setAdminCode').value.trim();
+      if (!mCode || !aCode || mCode === aCode) {
+        await askConfirm('길드원 코드와 관리자 코드를 각각 다르게 입력해 주세요.');
+        return;
+      }
+      state.memberCode = mCode;
+      state.adminCode = aCode;
+      saveState();
+      await askConfirm('접속 코드가 저장되었습니다.');
+    });
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    function renderAll() {
+      renderParties();
+      if (role === 'admin') {
+        renderGuildTable();
+        renderGuestTable();
+      }
+    }
+  </script>
+</body>
+</html>
