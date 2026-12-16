@@ -804,30 +804,30 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'guild_challenge_v2';
+    const STORAGE_KEY = 'guild_challenge_v3';
     const DEVICE_KEY = 'guild_challenge_device_id';
     const JOBS = ['기사', '투사', '주술사', '현자'];
 
     const INITIAL_GUILD = [
-      ['키마', '기사', '10.3M'], ['네린', '주술사', '6.99M'], ['단죄', '투사', '6.87M'],
-      ['차워니', '투사', '7.17M'], ['기집', '주술사', '6.44M'], ['Beta', '투사', '6.67M'],
-      ['미네르바', '주술사', '6.4M'], ['호2', '투사', '6.27M'], ['미미', '투사', '5.62M'],
-      ['심해덤', '기사', '6.24M'], ['배고파요', '투사', '6.06M'], ['니펠', '현자', '5.77M'],
-      ['도도새', '기사', '6.53M'], ['픽', '주술사', '5.4M'], ['춘향', '주술사', '5.48M'],
-      ['잔비', '기사', '5.28M'], ['분아', '투사', '5.13M'], ['먀', '주술사', '5.16M'],
-      ['챙지', '투사', '6.42M'], ['반타현타', '현자', '5.43M'], ['먀루', '현자', '5.32M'],
-      ['온', '주술사', '4.87M'], ['냠냠프', '주술사', '4.84M'], ['고기만두케리', '투사', '5.15M'],
-      ['오너', '현자', '6.24M'], ['키작은혜연', '기사', '5.12M'], ['늘하', '현자', '4.5M'],
-      ['고순이', '현자', '5.28M'], ['샤키스', '주술사', '4.94M'], ['나냥', '현자', '5.28M'],
-      ['갓재', '투사', '4.79M'], ['구미호77', '투사', '5.09M'], ['월검', '투사', '4.2M'],
-      ['아빠', '현자', '5.08M'], ['네네', '현자', '4.25M'], ['좋단다', '현자', '5.02M'],
-      ['데시데라레', '현자', '4.86M'], ['서두식', '주술사', '4.68M'], ['슨다서', '투사', '4.95M'],
-      ['무적', '기사', '4.28M'], ['욱욱', '주술사', '4.66M'], ['잔내비', '기사', '4.28M'],
-      ['빙설화', '주술사', '4.58M'], ['Tokyo', '기사', '4.24M'], ['유니남편', '투사', '4M'],
-      ['샥쇼', '주술사', '4.3M'], ['메오옹', '주술사', '4.4M'], ['큥냥이', '주술사', '4.24M'],
-      ['두광', '주술사', '3.81M'], ['청명_', '투사', '4.03M'], ['암천', '투사', '3.98M'],
-      ['강자', '주술사', '3.78M'], ['야만인', '투사', '3.95M'], ['슈욱', '주술사', '3.7M'],
-      ['수줍은 수증기', '기사', '4.13M'], ['칼리오페', '현자', '3.19M'], ['디타르', '주술사', '5.11M']
+      ['키마', '기사', '10.3M'], ['차워니', '투사', '7.17M'], ['네린', '주술사', '6.99M'],
+      ['단죄', '투사', '6.87M'], ['Beta', '투사', '6.67M'], ['도도새', '기사', '6.53M'],
+      ['기집', '주술사', '6.44M'], ['챙지', '투사', '6.42M'], ['미네르바', '주술사', '6.4M'],
+      ['호2', '투사', '6.27M'], ['심해덤', '기사', '6.24M'], ['오너', '현자', '6.24M'],
+      ['배고파요', '투사', '6.06M'], ['니펠', '현자', '5.77M'], ['미미', '투사', '5.62M'],
+      ['춘향', '주술사', '5.48M'], ['반타현타', '현자', '5.43M'], ['픽', '주술사', '5.4M'],
+      ['먀루', '현자', '5.32M'], ['잔비', '기사', '5.28M'], ['고순이', '현자', '5.28M'],
+      ['나냥', '현자', '5.28M'], ['먀', '주술사', '5.16M'], ['고기만두케리', '투사', '5.15M'],
+      ['분아', '투사', '5.13M'], ['키작은혜연', '기사', '5.12M'], ['디타르', '주술사', '5.11M'],
+      ['구미호77', '투사', '5.09M'], ['아빠', '현자', '5.08M'], ['좋단다', '현자', '5.02M'],
+      ['슨다서', '투사', '4.95M'], ['샤키스', '주술사', '4.94M'], ['온', '주술사', '4.87M'],
+      ['데시데라레', '현자', '4.86M'], ['냠냠프', '주술사', '4.84M'], ['갓재', '투사', '4.79M'],
+      ['서두식', '주술사', '4.68M'], ['욱욱', '주술사', '4.66M'], ['빙설화', '주술사', '4.58M'],
+      ['늘하', '현자', '4.5M'], ['메오옹', '주술사', '4.4M'], ['샥쇼', '주술사', '4.3M'],
+      ['무적', '기사', '4.28M'], ['잔내비', '기사', '4.28M'], ['네네', '현자', '4.25M'],
+      ['Tokyo', '기사', '4.24M'], ['큥냥이', '주술사', '4.24M'], ['월검', '투사', '4.2M'],
+      ['수줍은 수증기', '기사', '4.13M'], ['청명_', '투사', '4.03M'], ['유니남편', '투사', '4M'],
+      ['암천', '투사', '3.98M'], ['야만인', '투사', '3.95M'], ['두광', '주술사', '3.81M'],
+      ['강자', '주술사', '3.78M'], ['슈욱', '주술사', '3.7M'], ['칼리오페', '현자', '3.19M']
     ]; //[cite: 3]
 
     function getDeviceId() {
@@ -837,6 +837,10 @@
         localStorage.setItem(DEVICE_KEY, id);
       }
       return id;
+    }
+
+    function sortByCpDesc(list) {
+      return [...list].sort((a, b) => parseCp(b.cp) - parseCp(a.cp));
     }
 
     function createDefaultState() {
@@ -900,7 +904,6 @@
       return /[mMkK]$/.test(s) ? s : `${s}M`;
     }
 
-    // 한 줄에서 "이름 [직업] 투력"을 뽑아냄 (탭·공백·쉼표 구분 모두 지원)
     function parseBulkLine(line) {
       const cpMatch = line.match(/(\d+(?:\.\d+)?\s*[mMkK]?)\s*$/);
       if (!cpMatch) return null;
@@ -1096,9 +1099,9 @@
       const pool = pickerSrc === 'guild'
         ? state.guild.filter((m) => m.active)
         : state.guest;
-      const filtered = pickerJob === '전체'
-        ? pool
-        : pool.filter((m) => m.job === pickerJob);
+      const filtered = sortByCpDesc(
+        pickerJob === '전체' ? pool : pool.filter((m) => m.job === pickerJob)
+      );
 
       const pickedIds = new Set(draftMembers.map((m) => m.id));
       $('pickerGrid').innerHTML = filtered.map((m) => {
@@ -1270,7 +1273,6 @@
       renderParties();
     });
 
-    // 투력 빠른 일괄 반영
     $('clearBulkBtn').addEventListener('click', () => {
       $('bulkCpInput').value = '';
       $('bulkCpStatus').textContent = '붙여넣은 뒤 반영 버튼을 누르면 기존 인원 투력을 갱신하고 새 인원은 추가합니다.';
@@ -1311,19 +1313,20 @@
         }
       }
 
+      state.guild = sortByCpDesc(state.guild);
       saveState();
       renderGuildTable();
       renderParties();
       $('bulkCpStatus').textContent = `갱신 ${updated}명 · 추가 ${added}명${skipped ? ` · 인식 실패 ${skipped}줄` : ''}`;
     });
 
-    // 관리자: 길드원 추가 / 필터 / 인라인 수정
     $('addGuildBtn').addEventListener('click', () => {
       const name = $('newGuildName').value.trim();
       const job = $('newGuildJob').value;
       const cp = formatCp($('newGuildCp').value);
       if (!name) return;
-      state.guild.unshift({ id: nextId('g'), name, job, cp, active: true });
+      state.guild.push({ id: nextId('g'), name, job, cp, active: true });
+      state.guild = sortByCpDesc(state.guild);
       $('newGuildName').value = '';
       $('newGuildCp').value = '';
       saveState();
@@ -1344,7 +1347,7 @@
 
     function renderGuildTable() {
       const q = $('guildSearch').value.trim().toLowerCase();
-      const rows = state.guild.filter((m) => {
+      const rows = sortByCpDesc(state.guild).filter((m) => {
         const jobOk = guildJobFilter === '전체' || m.job === guildJobFilter;
         const nameOk = !q || m.name.toLowerCase().includes(q);
         return jobOk && nameOk;
@@ -1381,7 +1384,9 @@
         m.cp = formatCp(e.target.value);
         e.target.value = m.cp;
       }
+      state.guild = sortByCpDesc(state.guild);
       saveState();
+      renderGuildTable();
       renderParties();
     });
 
@@ -1406,7 +1411,6 @@
       }
     });
 
-    // 관리자: 타길드 직업별 무제한 추가/관리
     $('addGuestBtn').addEventListener('click', () => {
       const name = $('newGuestName').value.trim();
       const job = $('newGuestJob').value;
@@ -1430,9 +1434,10 @@
     });
 
     function renderGuestTable() {
+      const base = sortByCpDesc(state.guest);
       const rows = guestJobFilter === '전체'
-        ? state.guest
-        : state.guest.filter((m) => m.job === guestJobFilter);
+        ? base
+        : base.filter((m) => m.job === guestJobFilter);
 
       $('guestTbody').innerHTML = rows.map((m) => `
         <tr data-id="${m.id}">
@@ -1461,6 +1466,7 @@
         e.target.value = m.cp;
       }
       saveState();
+      renderGuestTable();
       renderParties();
     });
 
@@ -1474,7 +1480,6 @@
       renderParties();
     });
 
-    // 코드 설정 저장
     $('saveCodesBtn').addEventListener('click', async () => {
       const mCode = $('setMemberCode').value.trim();
       const aCode = $('setAdminCode').value.trim();
