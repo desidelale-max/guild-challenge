@@ -111,6 +111,30 @@
       box-shadow: 0 0 0 3px var(--point-soft);
     }
 
+    /* 얼굴 아바타 */
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .avatar.sm {
+      width: 28px;
+      height: 28px;
+      font-size: 11px;
+    }
+
     /* 상단 헤더 */
     .topbar {
       position: sticky;
@@ -326,8 +350,16 @@
     .slot-chip {
       border: 1px solid var(--line);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 8px 9px;
       background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slot-info {
+      min-width: 0;
+      flex: 1;
     }
 
     .slot-top {
@@ -339,16 +371,23 @@
       font-size: 13px;
     }
 
+    .slot-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .slot-job {
       font-size: 11px;
       color: var(--muted);
       font-weight: 500;
+      flex-shrink: 0;
     }
 
     .slot-cp {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .party-comp {
@@ -392,7 +431,7 @@
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 12px 14px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .bulk-head {
@@ -410,7 +449,7 @@
 
     .bulk-textarea {
       width: 100%;
-      min-height: 78px;
+      min-height: 74px;
       resize: vertical;
       font-size: 12px;
       line-height: 1.45;
@@ -428,6 +467,32 @@
     .bulk-status {
       font-size: 12px;
       color: var(--muted);
+    }
+
+    .avatar-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-top: 10px;
+      margin-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .avatar-preview-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-width: 54px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .avatar-preview-item span {
+      max-width: 58px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .toolbar {
@@ -511,6 +576,7 @@
       padding: 9px 7px;
       border-bottom: 1px solid var(--line);
       font-size: 13px;
+      vertical-align: middle;
     }
 
     .roster-table th {
@@ -524,6 +590,12 @@
       font-weight: 700;
       color: var(--muted);
       white-space: nowrap;
+    }
+
+    .name-cell-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .move-btns {
@@ -541,14 +613,14 @@
 
     .inline-input {
       width: 100%;
-      max-width: 150px;
+      max-width: 140px;
       padding: 5px 9px;
       font-size: 13px;
       border-radius: 8px;
     }
 
     .inline-cp {
-      width: 92px;
+      width: 88px;
       padding: 5px 9px;
       font-size: 13px;
       border-radius: 8px;
@@ -636,12 +708,13 @@
     .pick-slot {
       border: 1px dashed var(--line-strong);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 8px 9px;
       min-height: 62px;
       background: var(--surface-subtle);
       display: flex;
-      flex-direction: column;
+      align-items: center;
       justify-content: space-between;
+      gap: 6px;
       transition: background-color 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
     }
 
@@ -652,18 +725,29 @@
       box-shadow: 0 1px 2px rgba(17, 19, 24, 0.04);
     }
 
-    .pick-slot-head {
+    .pick-slot-main {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .pick-slot-text {
+      min-width: 0;
+    }
+
+    .pick-slot-head {
       font-size: 12px;
       font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .pick-slot-sub {
       font-size: 11px;
       color: var(--muted);
-      margin-top: 2px;
     }
 
     .rm-slot {
@@ -672,6 +756,7 @@
       padding: 0 4px;
       font-size: 13px;
       color: var(--muted);
+      flex-shrink: 0;
     }
 
     .rm-slot:hover {
@@ -682,7 +767,7 @@
 
     .member-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(134px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
       gap: 8px;
       margin-top: 10px;
       margin-bottom: 16px;
@@ -690,13 +775,13 @@
 
     .member-card {
       text-align: left;
-      padding: 9px 11px;
+      padding: 8px 10px;
       border-radius: 10px;
       border: 1px solid var(--line);
       background: var(--surface);
       display: flex;
-      flex-direction: column;
-      gap: 2px;
+      align-items: center;
+      gap: 8px;
     }
 
     .member-card:hover:not(:disabled) {
@@ -713,10 +798,19 @@
     }
 
     .member-card.selected .mc-sub { color: rgba(255, 255, 255, 0.82); }
+    .member-card.selected .avatar { border-color: rgba(255, 255, 255, 0.35); }
 
     .member-card.assigned {
       background: var(--surface-subtle);
       border-color: var(--line);
+    }
+
+    .mc-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
     }
 
     .mc-name {
@@ -728,8 +822,11 @@
     }
 
     .mc-sub {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .quick-guest {
@@ -818,6 +915,21 @@
 
       <!-- 관리자: 길드원 및 투력 관리 -->
       <section id="tab-roster" class="panel hidden">
+        <div class="bulk-box">
+          <div class="bulk-head">
+            <strong>스샷에서 얼굴 아이콘 뽑기</strong>
+            <span>길드원 목록 스샷 여러 장을 한 번에 고르면 원형 얼굴 아이콘을 잘라서 매칭해줘</span>
+          </div>
+          <div class="bulk-foot" style="margin-top:0;">
+            <input type="file" id="avatarFilesInput" accept="image/*" multiple style="font-size:12px; max-width:280px;" />
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span class="bulk-status" id="avatarExtractStatus">아직 추출한 얼굴이 없어</span>
+              <button type="button" id="clearAvatarsBtn">얼굴 초기화</button>
+            </div>
+          </div>
+          <div class="avatar-strip hidden" id="avatarPreviewStrip"></div>
+        </div>
+
         <div class="bulk-box">
           <div class="bulk-head">
             <strong>투력 빠른 붙여넣기</strong>
@@ -1053,7 +1165,8 @@
           id: 'g_' + (idx + 1),
           name,
           job,
-          cp
+          cp,
+          avatar: ''
         })),
         guest: [],
         parties: []
@@ -1063,12 +1176,16 @@
     function normalizeState(rawObj) {
       const base = createDefaultState();
       if (!rawObj || typeof rawObj !== 'object') return base;
-      const guild = Array.isArray(rawObj.guild)
+      const guildRaw = Array.isArray(rawObj.guild)
         ? rawObj.guild
         : (rawObj.guild && typeof rawObj.guild === 'object' ? Object.values(rawObj.guild) : base.guild);
-      const guest = Array.isArray(rawObj.guest)
+      const guild = guildRaw.map((m) => ({ ...m, avatar: m.avatar || '' }));
+
+      const guestRaw = Array.isArray(rawObj.guest)
         ? rawObj.guest
         : (rawObj.guest && typeof rawObj.guest === 'object' ? Object.values(rawObj.guest) : []);
+      const guest = guestRaw.map((m) => ({ ...m, avatar: m.avatar || '' }));
+
       const parties = Array.isArray(rawObj.parties)
         ? rawObj.parties
         : (rawObj.parties && typeof rawObj.parties === 'object' ? Object.values(rawObj.parties) : []);
@@ -1112,6 +1229,173 @@
     let isRemoteApplying = false;
 
     const $ = (id) => document.getElementById(id);
+
+    function renderAvatar(member, sizeClass = '') {
+      const cls = `avatar ${sizeClass}`.trim();
+      if (member && member.avatar) {
+        return `<img class="${cls}" src="${escapeAttr(member.avatar)}" alt="${escapeAttr(member.name || '')}" />`;
+      }
+      const ch = escapeHtml((member && member.name ? member.name.trim()[0] : '?') || '?');
+      return `<span class="${cls}">${ch}</span>`;
+    }
+
+    /* 스샷 이미지에서 원형 캐릭터 아바타 영역 추출 */
+    function loadImageFromFile(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(img);
+        };
+        img.onerror = (err) => {
+          URL.revokeObjectURL(url);
+          reject(err);
+        };
+        img.src = url;
+      });
+    }
+
+    function cropRowAvatarsFromImage(img) {
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+      if (!w || !h) return [];
+
+      const off = document.createElement('canvas');
+      off.width = w;
+      off.height = h;
+      const ctx = off.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      const data = ctx.getImageData(0, 0, w, h).data;
+
+      // 스샷의 밝은 카드 행 세로 밴드 찾기
+      const scanXStart = Math.floor(w * 0.22);
+      const scanXEnd = Math.floor(w * 0.85);
+      const rowScores = new Float32Array(h);
+
+      for (let y = 0; y < h; y++) {
+        let brightCount = 0;
+        let samples = 0;
+        for (let x = scanXStart; x < scanXEnd; x += 6) {
+          const idx = (y * w + x) * 4;
+          const r = data[idx];
+          const g = data[idx + 1];
+          const b = data[idx + 2];
+          samples += 1;
+          if (r > 232 && g > 232 && b > 232) brightCount += 1;
+        }
+        rowScores[y] = brightCount / Math.max(1, samples);
+      }
+
+      const bands = [];
+      let inBand = false;
+      let startY = 0;
+      const minBandHeight = Math.max(28, Math.round(h * 0.045));
+
+      for (let y = 0; y < h; y++) {
+        if (rowScores[y] > 0.58 && !inBand) {
+          inBand = true;
+          startY = y;
+        } else if ((rowScores[y] <= 0.58 || y === h - 1) && inBand) {
+          inBand = false;
+          const endY = y;
+          if (endY - startY >= minBandHeight) {
+            bands.push({ startY, endY });
+          }
+        }
+      }
+
+      // 왼쪽 원형 아바타 영역 좌표(길드 목록 스샷 기준 비율)
+      const cx = Math.round(w * 0.125);
+      const radius = Math.round(Math.min(w * 0.068, h * 0.042));
+      const crops = [];
+
+      for (const band of bands) {
+        const cy = Math.round((band.startY + band.endY) * 0.5);
+        const sx = Math.max(0, cx - radius);
+        const sy = Math.max(0, cy - radius);
+        const size = Math.min(radius * 2, w - sx, h - sy);
+        if (size < 16) continue;
+
+        const out = document.createElement('canvas');
+        out.width = 96;
+        out.height = 96;
+        const octx = out.getContext('2d');
+        octx.beginPath();
+        octx.arc(48, 48, 46, 0, Math.PI * 2);
+        octx.closePath();
+        octx.clip();
+        octx.drawImage(img, sx, sy, size, size, 0, 0, 96, 96);
+        crops.push(out.toDataURL('image/png'));
+      }
+
+      return crops;
+    }
+
+    function renderAvatarPreviewStrip(avatars) {
+      const strip = $('avatarPreviewStrip');
+      if (!avatars.length) {
+        strip.classList.add('hidden');
+        strip.innerHTML = '';
+        return;
+      }
+      strip.classList.remove('hidden');
+      strip.innerHTML = avatars.slice(0, 24).map((m) => `
+        <div class="avatar-preview-item">
+          <img class="avatar sm" src="${escapeAttr(m.avatar)}" alt="${escapeAttr(m.name)}" />
+          <span>${escapeHtml(m.name)}</span>
+        </div>
+      `).join('');
+    }
+
+    $('avatarFilesInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      files.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      $('avatarExtractStatus').textContent = '얼굴 잘라내는 중...';
+
+      const allCrops = [];
+      for (const file of files) {
+        try {
+          const img = await loadImageFromFile(file);
+          const crops = cropRowAvatarsFromImage(img);
+          allCrops.push(...crops);
+        } catch {
+          // 건너뜀
+        }
+      }
+
+      let appliedCount = 0;
+      for (let i = 0; i < Math.min(allCrops.length, state.guild.length); i++) {
+        state.guild[i].avatar = allCrops[i];
+        appliedCount += 1;
+      }
+
+      saveState();
+      renderGuildTable();
+      renderParties();
+      if (!$('partyModal').classList.contains('hidden')) {
+        renderDraftSlots();
+        renderPickerGrid();
+      }
+
+      const matched = state.guild.filter((m) => m.avatar);
+      renderAvatarPreviewStrip(matched);
+      $('avatarExtractStatus').textContent = `스샷 ${files.length}장에서 ${allCrops.length}개 추출 · ${appliedCount}명 반영됨`;
+      e.target.value = '';
+    });
+
+    $('clearAvatarsBtn').addEventListener('click', () => {
+      state.guild.forEach((m) => { m.avatar = ''; });
+      state.guest.forEach((m) => { m.avatar = ''; });
+      saveState();
+      renderAvatarPreviewStrip([]);
+      renderGuildTable();
+      renderGuestTable();
+      renderParties();
+      $('avatarExtractStatus').textContent = '얼굴 이미지를 비웠어';
+    });
 
     /* 세그먼트 탭 글라이더 위치 동기화 */
     function updateGlider(groupEl) {
@@ -1343,6 +1627,7 @@
       }
       if (isAdmin) {
         $('setAdminCode').value = state.adminCode;
+        renderAvatarPreviewStrip(state.guild.filter((m) => m.avatar));
       }
       renderAll();
       updateAllGliders();
@@ -1478,15 +1763,18 @@
       const html = Array.from({ length: 4 }, (_, i) => {
         const m = draftMembers[i];
         if (!m) {
-          return `<div class="pick-slot"><span class="pick-slot-sub">슬롯 ${i + 1}</span><span class="pick-slot-sub">비어 있음</span></div>`;
+          return `<div class="pick-slot"><div class="pick-slot-text"><div class="pick-slot-sub">슬롯 ${i + 1}</div><div class="pick-slot-sub">비어 있음</div></div></div>`;
         }
         return `
           <div class="pick-slot filled">
-            <div class="pick-slot-head">
-              <span>${escapeHtml(m.name)}</span>
-              <button type="button" class="rm-slot" data-idx="${i}">×</button>
+            <div class="pick-slot-main">
+              ${renderAvatar(m, 'sm')}
+              <div class="pick-slot-text">
+                <div class="pick-slot-head">${escapeHtml(m.name)}</div>
+                <div class="pick-slot-sub">${escapeHtml(m.job)} · ${escapeHtml(m.cp)}</div>
+              </div>
             </div>
-            <div class="pick-slot-sub">${escapeHtml(m.job)} · ${escapeHtml(m.cp)}</div>
+            <button type="button" class="rm-slot" data-idx="${i}">×</button>
           </div>
         `;
       }).join('');
@@ -1516,8 +1804,11 @@
             const subText = isAssigned ? `${m.cp} · 파티 #${partyNo}` : m.cp;
             return `
               <button type="button" class="member-card ${isSel ? 'selected' : ''} ${isAssigned ? 'assigned' : ''}" data-id="${m.id}" ${isAssigned ? 'disabled' : ''}>
-                <span class="mc-name">${escapeHtml(m.name)}</span>
-                <span class="mc-sub num">${escapeHtml(subText)}</span>
+                ${renderAvatar(m, 'sm')}
+                <span class="mc-info">
+                  <span class="mc-name">${escapeHtml(m.name)}</span>
+                  <span class="mc-sub num">${escapeHtml(subText)}</span>
+                </span>
               </button>
             `;
           }).join('')
@@ -1548,7 +1839,7 @@
       const job = $('quickGuestJob').value;
       const cp = formatCp($('quickGuestCp').value);
       if (!name) return;
-      const item = { id: nextId('t'), name, job, cp };
+      const item = { id: nextId('t'), name, job, cp, avatar: '' };
       state.guest.push(item);
       saveState();
       $('quickGuestName').value = '';
@@ -1624,7 +1915,7 @@
 
       const listHtml = state.parties.map((p) => {
         const memberIds = Array.isArray(p.memberIds) ? p.memberIds : [];
-        const members = memberIds.map((id) => findCandidate(id) || { name: '삭제됨', job: '-', cp: '0M' });
+        const members = memberIds.map((id) => findCandidate(id) || { name: '삭제됨', job: '-', cp: '0M', avatar: '' });
         const totalCp = members.reduce((sum, m) => sum + parseCp(m.cp), 0);
         const presentJobs = new Set(members.map((m) => m.job).filter((j) => JOBS.includes(j)));
         const missingJobs = JOBS.filter((j) => !presentJobs.has(j));
@@ -1632,11 +1923,14 @@
 
         const slotsHtml = members.map((m) => `
           <div class="slot-chip">
-            <div class="slot-top">
-              <span>${escapeHtml(m.name)}</span>
-              <span class="slot-job">${escapeHtml(m.job)}</span>
+            ${renderAvatar(m, 'sm')}
+            <div class="slot-info">
+              <div class="slot-top">
+                <span class="slot-name">${escapeHtml(m.name)}</span>
+                <span class="slot-job">${escapeHtml(m.job)}</span>
+              </div>
+              <div class="slot-cp num">${escapeHtml(m.cp)}</div>
             </div>
-            <div class="slot-cp num">${escapeHtml(m.cp)}</div>
           </div>
         `).join('');
 
@@ -1729,7 +2023,8 @@
             id: nextId('g'),
             name: parsed.name,
             job: parsed.job || '투사',
-            cp: parsed.cp
+            cp: parsed.cp,
+            avatar: ''
           });
           added += 1;
         }
@@ -1752,7 +2047,7 @@
       const job = $('newGuildJob').value;
       const cp = formatCp($('newGuildCp').value);
       if (!name) return;
-      state.guild.push({ id: nextId('g'), name, job, cp });
+      state.guild.push({ id: nextId('g'), name, job, cp, avatar: '' });
       $('newGuildName').value = '';
       $('newGuildCp').value = '';
       saveState();
@@ -1785,7 +2080,12 @@
       const rowsHtml = rows.map((m) => `
         <tr data-id="${m.id}">
           <td class="rank-cell num">${m.rank}등</td>
-          <td><input class="inline-input" data-field="name" value="${escapeAttr(m.name)}" /></td>
+          <td>
+            <div class="name-cell-wrap">
+              ${renderAvatar(m, 'sm')}
+              <input class="inline-input" data-field="name" value="${escapeAttr(m.name)}" />
+            </div>
+          </td>
           <td>
             <select class="inline-select" data-field="job">
               ${JOBS.map((j) => `<option value="${j}" ${m.job === j ? 'selected' : ''}>${j}</option>`).join('')}
@@ -1852,7 +2152,7 @@
       const job = $('newGuestJob').value;
       const cp = formatCp($('newGuestCp').value);
       if (!name) return;
-      state.guest.push({ id: nextId('t'), name, job, cp });
+      state.guest.push({ id: nextId('t'), name, job, cp, avatar: '' });
       $('newGuestName').value = '';
       $('newGuestCp').value = '';
       saveState();
@@ -1880,7 +2180,12 @@
       const rowsHtml = rows.length
         ? rows.map((m) => `
             <tr data-id="${m.id}">
-              <td><input class="inline-input" data-field="name" value="${escapeAttr(m.name)}" /></td>
+              <td>
+                <div class="name-cell-wrap">
+                  ${renderAvatar(m, 'sm')}
+                  <input class="inline-input" data-field="name" value="${escapeAttr(m.name)}" />
+                </div>
+              </td>
               <td>
                 <select class="inline-select" data-field="job">
                   ${['현자', '주술사', '투사', '기사'].map((j) => `<option value="${j}" ${m.job === j ? 'selected' : ''}>${j}</option>`).join('')}
