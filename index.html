@@ -6,20 +6,23 @@
   <title>길드 4인 챌린지 신청</title>
   <style>
     :root {
-      --bg: #f6f6f4;
-      --surface: #ffffff;
-      --surface-muted: #efefec;
-      --text: #161615;
-      --muted: #686862;
-      --line: #e3e3de;
-      --accent: #161615;
-      --accent-text: #ffffff;
-      --ok-bg: #eef7f1;
-      --ok-text: #1c6b3d;
-      --warn-bg: #fbf5e6;
-      --warn-text: #835900;
-      --bad-bg: #fdf0ef;
-      --bad-text: #9e2720;
+      --bg: #f4f3ef;
+      --surface: #fcfcfa;
+      --surface-muted: #eae8e2;
+      --text: #1b1b19;
+      --muted: #6c6b64;
+      --line: #dfddd5;
+      --line-strong: #c8c5ba;
+      --accent: #1e1e1c;
+      --accent-text: #faf9f6;
+      --ok-bg: #e7f3ec;
+      --ok-text: #1b653a;
+      --warn-bg: #f8f0d8;
+      --warn-text: #7b5300;
+      --bad-bg: #fae9e7;
+      --bad-text: #96251e;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.25, 1.15, 0.4, 1);
     }
 
     * { box-sizing: border-box; }
@@ -30,7 +33,8 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
       font-size: 14px;
-      line-height: 1.45;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
 
     .num { font-variant-numeric: tabular-nums; }
@@ -42,56 +46,85 @@
       cursor: pointer;
       border: 1px solid var(--line);
       background: var(--surface);
-      border-radius: 8px;
-      padding: 8px 12px;
-      transition: background 0.12s ease, border-color 0.12s ease;
+      border-radius: 10px;
+      padding: 8px 13px;
+      transition:
+        transform 0.22s var(--ease-spring),
+        background-color 0.2s var(--ease-out),
+        border-color 0.2s var(--ease-out),
+        color 0.2s var(--ease-out),
+        box-shadow 0.2s var(--ease-out),
+        opacity 0.2s var(--ease-out);
     }
 
-    button:hover:not(:disabled) { background: var(--surface-muted); }
-    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    button:hover:not(:disabled) {
+      background: var(--surface-muted);
+      border-color: var(--line-strong);
+      transform: translateY(-1px);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0) scale(0.98);
+    }
+
+    button:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
 
     button.primary {
       background: var(--accent);
       color: var(--accent-text);
       border-color: var(--accent);
+      box-shadow: 0 1px 2px rgba(27, 27, 25, 0.08);
     }
 
-    button.primary:hover:not(:disabled) { opacity: 0.9; background: var(--accent); }
+    button.primary:hover:not(:disabled) {
+      background: #2d2d2a;
+      border-color: #2d2d2a;
+    }
 
     button.danger {
       color: var(--bad-text);
-      border-color: #f1c7c4;
-      background: #fff9f9;
+      border-color: #ecc6c3;
+      background: #fff8f7;
+    }
+
+    button.danger:hover:not(:disabled) {
+      background: #fceceb;
+      border-color: #e1b1ad;
     }
 
     input, select, textarea {
       border: 1px solid var(--line);
       background: var(--surface);
-      border-radius: 8px;
-      padding: 8px 10px;
+      border-radius: 10px;
+      padding: 8px 11px;
       outline: none;
+      transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
     }
 
-    input:focus, select:focus, textarea:focus { border-color: var(--text); }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(30, 30, 28, 0.07);
+    }
 
     /* 상단 헤더 */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(246, 246, 244, 0.92);
-      backdrop-filter: blur(8px);
+      background: rgba(244, 243, 239, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--line);
     }
 
     .topbar-inner {
       max-width: 980px;
       margin: 0 auto;
-      padding: 10px 16px;
+      padding: 11px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
     .brand {
@@ -107,10 +140,11 @@
     .role-tag {
       font-size: 11px;
       font-weight: 600;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
       background: var(--surface-muted);
       color: var(--muted);
+      transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
     }
 
     .role-tag.admin {
@@ -121,10 +155,11 @@
     .sync-tag {
       font-size: 11px;
       font-weight: 600;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
       background: var(--ok-bg);
       color: var(--ok-text);
+      transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
     }
 
     .sync-tag.local {
@@ -144,8 +179,8 @@
     }
 
     .plus-btn {
-      width: 34px;
-      height: 34px;
+      width: 35px;
+      height: 35px;
       padding: 0;
       border-radius: 50%;
       background: var(--accent);
@@ -155,48 +190,68 @@
       line-height: 1;
       display: grid;
       place-items: center;
+      box-shadow: 0 2px 6px rgba(27, 27, 25, 0.14);
     }
 
-    .plus-btn:hover { opacity: 0.9; background: var(--accent); }
+    .plus-btn:hover {
+      background: #2d2d2a;
+      transform: translateY(-1px) scale(1.03);
+    }
 
     /* 본문 레이아웃 */
     .wrap {
       max-width: 980px;
       margin: 0 auto;
-      padding: 18px 16px 64px;
+      padding: 20px 18px 72px;
     }
 
     .tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 14px;
+      display: inline-flex;
+      padding: 4px;
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      gap: 3px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
     }
 
     .tab-btn {
-      padding: 6px 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 6px 13px;
+      border-radius: 9px;
       font-size: 13px;
       color: var(--muted);
     }
 
+    .tab-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.55);
+      border-color: transparent;
+      color: var(--text);
+      transform: none;
+    }
+
     .tab-btn.active {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--line);
       font-weight: 600;
+      box-shadow: 0 1px 3px rgba(27, 27, 25, 0.06);
     }
 
     .summary-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
-      padding: 10px 14px;
+      gap: 16px;
+      padding: 11px 16px;
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 10px;
-      margin-bottom: 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
       font-size: 13px;
       color: var(--muted);
+      box-shadow: 0 1px 2px rgba(27, 27, 25, 0.03);
     }
 
     .summary-bar strong { color: var(--text); }
@@ -205,17 +260,37 @@
     .party-list {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 12px;
+      gap: 14px;
     }
 
     .party-card {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
+      box-shadow: 0 1px 3px rgba(27, 27, 25, 0.03);
+      transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out), border-color 0.25s var(--ease-out);
+      animation: cardEnter 0.32s var(--ease-out) both;
+    }
+
+    .party-card:hover {
+      border-color: var(--line-strong);
+      box-shadow: 0 6px 18px rgba(27, 27, 25, 0.06);
+      transform: translateY(-2px);
+    }
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .party-head {
@@ -225,12 +300,12 @@
       gap: 8px;
     }
 
-    .party-title { font-weight: 700; font-size: 14px; }
+    .party-title { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; }
 
     .badge {
       font-size: 11px;
       font-weight: 600;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
     }
 
@@ -241,13 +316,13 @@
     .party-slots {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 7px;
     }
 
     .slot-chip {
       border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 7px 9px;
+      border-radius: 10px;
+      padding: 8px 10px;
       background: var(--bg);
     }
 
@@ -277,37 +352,39 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding-top: 8px;
+      padding-top: 9px;
       border-top: 1px solid var(--line);
       font-size: 12px;
       color: var(--muted);
     }
 
     .party-btns { display: flex; gap: 6px; }
-    .party-btns button { padding: 5px 9px; font-size: 12px; }
+    .party-btns button { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
 
     .reject-note {
       font-size: 12px;
       color: var(--bad-text);
       background: var(--bad-bg);
-      padding: 6px 9px;
-      border-radius: 7px;
+      padding: 7px 10px;
+      border-radius: 9px;
     }
 
     /* 관리자 명단/타길드/설정 */
     .panel {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(27, 27, 25, 0.03);
+      animation: cardEnter 0.28s var(--ease-out) both;
     }
 
     .bulk-box {
       background: var(--bg);
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 14px;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
     }
 
     .bulk-head {
@@ -315,19 +392,20 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
       font-size: 12px;
       color: var(--muted);
+      flex-wrap: wrap;
     }
 
     .bulk-head strong { color: var(--text); font-size: 13px; }
 
     .bulk-textarea {
       width: 100%;
-      min-height: 76px;
+      min-height: 78px;
       resize: vertical;
       font-size: 12px;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .bulk-foot {
@@ -335,7 +413,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 9px;
       flex-wrap: wrap;
     }
 
@@ -347,28 +425,70 @@
     .toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 14px;
       align-items: center;
     }
 
+    /* 부드럽게 미끄러지는 카테고리 세그먼트 */
     .job-tabs {
-      display: flex;
-      gap: 5px;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      gap: 2px;
       flex-wrap: wrap;
+      isolation: isolate;
+    }
+
+    .tab-glider {
+      position: absolute;
+      top: 3px;
+      left: 0;
+      height: calc(100% - 6px);
+      background: var(--accent);
+      border-radius: 8px;
+      z-index: 0;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(27, 27, 25, 0.14);
+      transition:
+        transform 0.34s var(--ease-spring),
+        width 0.34s var(--ease-spring),
+        opacity 0.2s var(--ease-out);
     }
 
     .job-btn {
-      padding: 5px 10px;
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      padding: 5px 11px;
+      border-radius: 8px;
       font-size: 12px;
       color: var(--muted);
+      font-weight: 500;
+      transition: color 0.22s var(--ease-out), transform 0.2s var(--ease-spring);
+    }
+
+    .job-btn:hover:not(:disabled) {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      transform: none;
     }
 
     .job-btn.active {
-      background: var(--accent);
+      background: transparent;
       color: var(--accent-text);
-      border-color: var(--accent);
       font-weight: 600;
+    }
+
+    .job-btn.active:hover:not(:disabled) {
+      background: transparent;
+      color: var(--accent-text);
     }
 
     .roster-table {
@@ -379,7 +499,7 @@
     .roster-table th,
     .roster-table td {
       text-align: left;
-      padding: 8px 6px;
+      padding: 9px 7px;
       border-bottom: 1px solid var(--line);
       font-size: 13px;
     }
@@ -407,24 +527,28 @@
       padding: 4px 7px;
       font-size: 11px;
       line-height: 1;
+      border-radius: 7px;
     }
 
     .inline-input {
       width: 100%;
       max-width: 150px;
-      padding: 5px 8px;
+      padding: 5px 9px;
       font-size: 13px;
+      border-radius: 8px;
     }
 
     .inline-cp {
       width: 92px;
-      padding: 5px 8px;
+      padding: 5px 9px;
       font-size: 13px;
+      border-radius: 8px;
     }
 
     .inline-select {
-      padding: 5px 8px;
+      padding: 5px 9px;
       font-size: 13px;
+      border-radius: 8px;
     }
 
     .add-row {
@@ -441,11 +565,19 @@
       position: fixed;
       inset: 0;
       z-index: 40;
-      background: rgba(22, 22, 21, 0.45);
+      background: rgba(27, 27, 25, 0.42);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 14px;
+      animation: fadeBackdrop 0.2s var(--ease-out) both;
+    }
+
+    @keyframes fadeBackdrop {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
 
     .modal {
@@ -455,8 +587,21 @@
       overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 18px;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 18px 44px rgba(27, 27, 25, 0.16);
+      animation: modalPop 0.28s var(--ease-spring) both;
+    }
+
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     .modal-head {
@@ -470,6 +615,7 @@
       margin: 0;
       font-size: 16px;
       font-weight: 700;
+      letter-spacing: -0.01em;
     }
 
     .selected-bar {
@@ -484,20 +630,22 @@
     }
 
     .pick-slot {
-      border: 1px dashed #c8c8c2;
-      border-radius: 9px;
-      padding: 8px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 10px;
+      padding: 8px 10px;
       min-height: 62px;
       background: var(--bg);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      transition: background-color 0.22s var(--ease-out), border-color 0.22s var(--ease-out), transform 0.25s var(--ease-spring);
     }
 
     .pick-slot.filled {
       border-style: solid;
       border-color: var(--line);
       background: var(--surface);
+      box-shadow: 0 1px 2px rgba(27, 27, 25, 0.04);
     }
 
     .pick-slot-head {
@@ -522,9 +670,15 @@
       color: var(--muted);
     }
 
+    .rm-slot:hover {
+      background: transparent;
+      color: var(--text);
+      transform: none;
+    }
+
     .member-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
       gap: 8px;
       margin-top: 10px;
       margin-bottom: 16px;
@@ -532,8 +686,8 @@
 
     .member-card {
       text-align: left;
-      padding: 9px 10px;
-      border-radius: 9px;
+      padding: 9px 11px;
+      border-radius: 10px;
       border: 1px solid var(--line);
       background: var(--surface);
       display: flex;
@@ -541,13 +695,20 @@
       gap: 2px;
     }
 
+    .member-card:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--line-strong);
+      box-shadow: 0 3px 10px rgba(27, 27, 25, 0.05);
+    }
+
     .member-card.selected {
       background: var(--accent);
       color: var(--accent-text);
       border-color: var(--accent);
+      box-shadow: 0 3px 10px rgba(27, 27, 25, 0.14);
     }
 
-    .member-card.selected .mc-sub { color: rgba(255, 255, 255, 0.75); }
+    .member-card.selected .mc-sub { color: rgba(250, 249, 246, 0.75); }
 
     .member-card.assigned {
       background: var(--surface-muted);
@@ -570,11 +731,13 @@
     .quick-guest {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      padding: 10px;
+      gap: 7px;
+      padding: 11px;
       background: var(--bg);
-      border-radius: 9px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
       margin-bottom: 14px;
+      animation: cardEnter 0.24s var(--ease-out) both;
     }
 
     .modal-foot {
@@ -604,12 +767,19 @@
     }
 
     .empty {
-      padding: 36px 16px;
+      padding: 40px 18px;
       text-align: center;
       color: var(--muted);
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 12px;
+      border-radius: 14px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
@@ -674,6 +844,7 @@
 
         <div class="toolbar">
           <div class="job-tabs" data-target="guild">
+            <span class="tab-glider" aria-hidden="true"></span>
             <button type="button" class="job-btn active" data-job="전체">전체</button>
             <button type="button" class="job-btn" data-job="기사">기사</button>
             <button type="button" class="job-btn" data-job="투사">투사</button>
@@ -713,6 +884,7 @@
         </div>
         <div class="toolbar">
           <div class="job-tabs" data-target="guest">
+            <span class="tab-glider" aria-hidden="true"></span>
             <button type="button" class="job-btn active" data-job="전체">전체</button>
             <button type="button" class="job-btn" data-job="현자">현자</button>
             <button type="button" class="job-btn" data-job="주술사">주술사</button>
@@ -776,10 +948,12 @@
 
       <div class="toolbar">
         <div class="job-tabs" data-target="picker-source">
+          <span class="tab-glider" aria-hidden="true"></span>
           <button type="button" class="job-btn active" data-src="guild">길드</button>
           <button type="button" class="job-btn" data-src="guest">타길드</button>
         </div>
         <div class="job-tabs" data-target="picker-job">
+          <span class="tab-glider" aria-hidden="true"></span>
           <button type="button" class="job-btn active" data-job="전체">전체</button>
           <button type="button" class="job-btn" data-job="기사">기사</button>
           <button type="button" class="job-btn" data-job="투사">투사</button>
@@ -934,6 +1108,71 @@
     let isRemoteApplying = false;
 
     const $ = (id) => document.getElementById(id);
+
+    /* 세그먼트 탭 글라이더 위치 동기화 */
+    function updateGlider(groupEl) {
+      if (!groupEl) return;
+      const glider = groupEl.querySelector('.tab-glider');
+      const activeBtn = groupEl.querySelector('.job-btn.active');
+      if (!glider || !activeBtn) return;
+
+      if (activeBtn.offsetWidth === 0 && activeBtn.offsetHeight === 0) {
+        glider.style.opacity = '0';
+        return;
+      }
+
+      glider.style.opacity = '1';
+      glider.style.width = `${activeBtn.offsetWidth}px`;
+      glider.style.transform = `translateX(${activeBtn.offsetLeft - 3}px)`;
+    }
+
+    function updateAllGliders() {
+      requestAnimationFrame(() => {
+        document.querySelectorAll('.job-tabs').forEach(updateGlider);
+      });
+    }
+
+    window.addEventListener('resize', updateAllGliders);
+
+    /* 카드/행 재배치 시 부드러운 FLIP 이동 */
+    function renderSmoothGrid(containerEl, itemsHtml, selector) {
+      const prevRects = new Map();
+      containerEl.querySelectorAll(selector).forEach((el) => {
+        const key = el.dataset.id;
+        if (key) prevRects.set(key, el.getBoundingClientRect());
+      });
+
+      containerEl.innerHTML = itemsHtml;
+
+      requestAnimationFrame(() => {
+        containerEl.querySelectorAll(selector).forEach((el) => {
+          const key = el.dataset.id;
+          const prev = key && prevRects.get(key);
+          if (!prev) {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(8px) scale(0.985)';
+            requestAnimationFrame(() => {
+              el.style.transition = 'opacity 0.26s var(--ease-out), transform 0.28s var(--ease-spring)';
+              el.style.opacity = '1';
+              el.style.transform = 'translateY(0) scale(1)';
+            });
+            return;
+          }
+
+          const next = el.getBoundingClientRect();
+          const dx = prev.left - next.left;
+          const dy = prev.top - next.top;
+          if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+            el.style.transition = 'none';
+            el.style.transform = `translate(${dx}px, ${dy}px)`;
+            requestAnimationFrame(() => {
+              el.style.transition = 'transform 0.34s var(--ease-spring), box-shadow 0.25s var(--ease-out), border-color 0.25s var(--ease-out)';
+              el.style.transform = 'translate(0, 0)';
+            });
+          }
+        });
+      });
+    }
 
     function getAssignedMemberIds() {
       const assigned = new Set();
@@ -1109,6 +1348,7 @@
         $('setAdminCode').value = state.adminCode;
       }
       renderAll();
+      updateAllGliders();
     }
 
     function openAdminLoginModal() {
@@ -1154,6 +1394,7 @@
       ['parties', 'roster', 'guest', 'codes'].forEach((name) => {
         $(`tab-${name}`).classList.toggle('hidden', name !== tab);
       });
+      updateAllGliders();
     }
 
     $('navTabs').addEventListener('click', (e) => {
@@ -1178,10 +1419,10 @@
       draftMembers = [];
       pickerSrc = 'guild';
       pickerJob = '전체';
+      $('partyModal').classList.remove('hidden');
       syncPickerTabs();
       renderDraftSlots();
       renderPickerGrid();
-      $('partyModal').classList.remove('hidden');
     }
 
     function closePartyModal() {
@@ -1192,13 +1433,17 @@
     $('cancelPartyModal').addEventListener('click', closePartyModal);
 
     function syncPickerTabs() {
-      document.querySelectorAll('[data-target="picker-source"] .job-btn').forEach((b) => {
+      const srcGroup = document.querySelector('[data-target="picker-source"]');
+      const jobGroup = document.querySelector('[data-target="picker-job"]');
+      srcGroup.querySelectorAll('.job-btn').forEach((b) => {
         b.classList.toggle('active', b.dataset.src === pickerSrc);
       });
-      document.querySelectorAll('[data-target="picker-job"] .job-btn').forEach((b) => {
+      jobGroup.querySelectorAll('.job-btn').forEach((b) => {
         b.classList.toggle('active', b.dataset.job === pickerJob);
       });
       $('quickGuestBox').classList.toggle('hidden', pickerSrc !== 'guest');
+      updateGlider(srcGroup);
+      updateGlider(jobGroup);
     }
 
     document.querySelector('[data-target="picker-source"]').addEventListener('click', (e) => {
@@ -1251,17 +1496,21 @@
       const pickedIds = new Set(draftMembers.map((m) => m.id));
       const assignedIds = getAssignedMemberIds();
 
-      $('pickerGrid').innerHTML = filtered.map((m) => {
-        const isSel = pickedIds.has(m.id);
-        const isAssigned = !isSel && assignedIds.has(m.id);
-        const subText = isAssigned ? `${m.cp} · 신청됨` : m.cp;
-        return `
-          <button type="button" class="member-card ${isSel ? 'selected' : ''} ${isAssigned ? 'assigned' : ''}" data-id="${m.id}" ${isAssigned ? 'disabled' : ''}>
-            <span class="mc-name">${escapeHtml(m.name)}</span>
-            <span class="mc-sub num">${escapeHtml(subText)}</span>
-          </button>
-        `;
-      }).join('') || '<div class="pick-slot-sub">대상 인원이 없습니다.</div>';
+      const cardsHtml = filtered.length
+        ? filtered.map((m) => {
+            const isSel = pickedIds.has(m.id);
+            const isAssigned = !isSel && assignedIds.has(m.id);
+            const subText = isAssigned ? `${m.cp} · 신청됨` : m.cp;
+            return `
+              <button type="button" class="member-card ${isSel ? 'selected' : ''} ${isAssigned ? 'assigned' : ''}" data-id="${m.id}" ${isAssigned ? 'disabled' : ''}>
+                <span class="mc-name">${escapeHtml(m.name)}</span>
+                <span class="mc-sub num">${escapeHtml(subText)}</span>
+              </button>
+            `;
+          }).join('')
+        : '<div class="pick-slot-sub">대상 인원이 없습니다.</div>';
+
+      renderSmoothGrid($('pickerGrid'), cardsHtml, '.member-card');
     }
 
     $('pickerGrid').addEventListener('click', (e) => {
@@ -1357,7 +1606,7 @@
 
       const statusLabel = { pending: '대기', approved: '승인', rejected: '반려' };
 
-      $('partyList').innerHTML = state.parties.map((p) => {
+      const listHtml = state.parties.map((p) => {
         const memberIds = Array.isArray(p.memberIds) ? p.memberIds : [];
         const totalCp = memberIds.reduce((sum, id) => {
           const m = findCandidate(id);
@@ -1384,7 +1633,7 @@
         ` : '';
 
         return `
-          <article class="party-card">
+          <article class="party-card" data-id="${p.id}">
             <div class="party-head">
               <span class="party-title">파티 #${p.no}</span>
               <span class="badge ${p.status}">${statusLabel[p.status] || '대기'}</span>
@@ -1398,6 +1647,8 @@
           </article>
         `;
       }).join('');
+
+      renderSmoothGrid($('partyList'), listHtml, '.party-card');
     }
 
     $('partyList').addEventListener('click', async (e) => {
@@ -1497,9 +1748,11 @@
       const btn = e.target.closest('.job-btn');
       if (!btn) return;
       guildJobFilter = btn.dataset.job;
-      document.querySelectorAll('[data-target="guild"] .job-btn').forEach((b) => {
+      const group = btn.closest('.job-tabs');
+      group.querySelectorAll('.job-btn').forEach((b) => {
         b.classList.toggle('active', b === btn);
       });
+      updateGlider(group);
       renderGuildTable();
     });
 
@@ -1514,7 +1767,7 @@
         return jobOk && nameOk;
       });
 
-      $('guildTbody').innerHTML = rows.map((m) => `
+      const rowsHtml = rows.map((m) => `
         <tr data-id="${m.id}">
           <td class="rank-cell num">${m.rank}등</td>
           <td><input class="inline-input" data-field="name" value="${escapeAttr(m.name)}" /></td>
@@ -1533,6 +1786,8 @@
           </td>
         </tr>
       `).join('');
+
+      renderSmoothGrid($('guildTbody'), rowsHtml, 'tr');
     }
 
     $('guildTbody').addEventListener('change', (e) => {
@@ -1593,9 +1848,11 @@
       const btn = e.target.closest('.job-btn');
       if (!btn) return;
       guestJobFilter = btn.dataset.job;
-      document.querySelectorAll('[data-target="guest"] .job-btn').forEach((b) => {
+      const group = btn.closest('.job-tabs');
+      group.querySelectorAll('.job-btn').forEach((b) => {
         b.classList.toggle('active', b === btn);
       });
+      updateGlider(group);
       renderGuestTable();
     });
 
@@ -1605,18 +1862,22 @@
         ? base
         : base.filter((m) => m.job === guestJobFilter);
 
-      $('guestTbody').innerHTML = rows.map((m) => `
-        <tr data-id="${m.id}">
-          <td><input class="inline-input" data-field="name" value="${escapeAttr(m.name)}" /></td>
-          <td>
-            <select class="inline-select" data-field="job">
-              ${['현자', '주술사', '투사', '기사'].map((j) => `<option value="${j}" ${m.job === j ? 'selected' : ''}>${j}</option>`).join('')}
-            </select>
-          </td>
-          <td><input class="inline-cp num" data-field="cp" value="${escapeAttr(m.cp)}" /></td>
-          <td><button type="button" class="danger" data-action="del-guest">삭제</button></td>
-        </tr>
-      `).join('') || '<tr><td colspan="4" style="color:var(--muted)">등록된 타길드 인원이 없습니다.</td></tr>';
+      const rowsHtml = rows.length
+        ? rows.map((m) => `
+            <tr data-id="${m.id}">
+              <td><input class="inline-input" data-field="name" value="${escapeAttr(m.name)}" /></td>
+              <td>
+                <select class="inline-select" data-field="job">
+                  ${['현자', '주술사', '투사', '기사'].map((j) => `<option value="${j}" ${m.job === j ? 'selected' : ''}>${j}</option>`).join('')}
+                </select>
+              </td>
+              <td><input class="inline-cp num" data-field="cp" value="${escapeAttr(m.cp)}" /></td>
+              <td><button type="button" class="danger" data-action="del-guest">삭제</button></td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="4" style="color:var(--muted)">등록된 타길드 인원이 없습니다.</td></tr>';
+
+      renderSmoothGrid($('guestTbody'), rowsHtml, 'tr');
     }
 
     $('guestTbody').addEventListener('change', (e) => {
@@ -1678,6 +1939,7 @@
     }
 
     applyRoleUi();
+    updateAllGliders();
   </script>
 </body>
 </html>
