@@ -142,6 +142,7 @@
       font-weight: 700;
       font-size: 15px;
       letter-spacing: -0.02em;
+      flex-wrap: wrap;
     }
 
     .role-tag {
@@ -906,12 +907,27 @@
     function normalizeState(rawObj) {
       const base = createDefaultState();
       if (!rawObj || typeof rawObj !== 'object') return base;
+      const guild = Array.isArray(rawObj.guild)
+        ? rawObj.guild
+        : (rawObj.guild && typeof rawObj.guild === 'object' ? Object.values(rawObj.guild) : base.guild);
+      const guest = Array.isArray(rawObj.guest)
+        ? rawObj.guest
+        : (rawObj.guest && typeof rawObj.guest === 'object' ? Object.values(rawObj.guest) : []);
+      const parties = Array.isArray(rawObj.parties)
+        ? rawObj.parties
+        : (rawObj.parties && typeof rawObj.parties === 'object' ? Object.values(rawObj.parties) : []);
+
       return {
         ...base,
         ...rawObj,
-        guild: Array.isArray(rawObj.guild) ? rawObj.guild : base.guild,
-        guest: Array.isArray(rawObj.guest) ? rawObj.guest : [],
-        parties: Array.isArray(rawObj.parties) ? rawObj.parties : []
+        guild,
+        guest,
+        parties: parties.map((p) => ({
+          ...p,
+          memberIds: Array.isArray(p.memberIds)
+            ? p.memberIds
+            : (p.memberIds && typeof p.memberIds === 'object' ? Object.values(p.memberIds) : [])
+        }))
       };
     }
 
@@ -952,8 +968,17 @@
       }
     }
 
+    function isUserEditingField() {
+      const active = document.activeElement;
+      if (!active) return false;
+      if (active.closest('#tab-roster') || active.closest('#tab-guest')) {
+        return active.tagName === 'INPUT' || active.tagName === 'SELECT' || active.tagName === 'TEXTAREA';
+      }
+      return false;
+    }
+
     function initRealtimeSync() {
-      const cleanUrl = String(FIREBASE_DB_URL || '').trim();
+      const cleanUrl = String(FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
       if (!cleanUrl) {
         updateSyncBadge('local');
         return;
@@ -976,7 +1001,14 @@
           set(dbRef, state);
         }
         isRemoteApplying = false;
-        if (role) renderAll();
+        if (role && !isUserEditingField()) {
+          renderAll();
+        } else if (role) {
+          renderParties();
+          if (!$('partyModal').classList.contains('hidden')) {
+            renderPickerGrid();
+          }
+        }
       });
     }
 
@@ -1259,9 +1291,10 @@
         if (!ok) return;
       }
 
+      const maxNo = state.parties.reduce((acc, cur) => Math.max(acc, Number(cur.no) || 0), 0);
       state.parties.unshift({
         id: nextId('p'),
-        no: state.parties.length + 1,
+        no: maxNo + 1,
         memberIds: draftMembers.map((m) => m.id),
         status: 'pending',
         rejectReason: '',
@@ -1290,12 +1323,13 @@
       const statusLabel = { pending: '대기', approved: '승인', rejected: '반려' };
 
       $('partyList').innerHTML = state.parties.map((p) => {
-        const totalCp = p.memberIds.reduce((sum, id) => {
+        const memberIds = Array.isArray(p.memberIds) ? p.memberIds : [];
+        const totalCp = memberIds.reduce((sum, id) => {
           const m = findCandidate(id);
           return sum + parseCp(m ? m.cp : 0);
         }, 0);
 
-        const slotsHtml = p.memberIds.map((id) => {
+        const slotsHtml = memberIds.map((id) => {
           const m = findCandidate(id) || { name: '삭제됨', job: '-', cp: '0M' };
           return `
             <div class="slot-chip">
@@ -1319,7 +1353,7 @@
           <article class="party-card">
             <div class="party-head">
               <span class="party-title">파티 #${p.no}</span>
-              <span class="badge ${p.status}">${statusLabel[p.status]}</span>
+              <span class="badge ${p.status}">${statusLabel[p.status] || '대기'}</span>
             </div>
             <div class="party-slots">${slotsHtml}</div>
             ${p.rejectReason ? `<div class="reject-note">반려 사유: ${escapeHtml(p.rejectReason)}</div>` : ''}
