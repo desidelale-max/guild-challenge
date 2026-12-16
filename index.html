@@ -406,6 +406,25 @@
       font-size: 12px;
     }
 
+    .rank-cell {
+      width: 54px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .move-btns {
+      display: inline-flex;
+      gap: 4px;
+      margin-right: 4px;
+    }
+
+    .move-btn {
+      padding: 4px 7px;
+      font-size: 11px;
+      line-height: 1;
+    }
+
     .inline-input {
       width: 100%;
       max-width: 150px;
@@ -668,6 +687,7 @@
           <input type="text" id="newGuildCp" placeholder="투력 (예: 4.1M)" style="width:120px" />
           <button type="button" class="primary" id="addGuildBtn">길드원 추가</button>
         </div>
+
         <div class="toolbar">
           <div class="job-tabs" data-target="guild">
             <button type="button" class="job-btn active" data-job="전체">전체</button>
@@ -676,16 +696,18 @@
             <button type="button" class="job-btn" data-job="주술사">주술사</button>
             <button type="button" class="job-btn" data-job="현자">현자</button>
           </div>
+          <button type="button" id="sortCpBtn">투력순 정렬</button>
           <input type="search" id="guildSearch" placeholder="이름 검색" style="margin-left:auto; width:150px" />
         </div>
+
         <table class="roster-table">
           <thead>
             <tr>
+              <th>순위</th>
               <th>이름</th>
               <th>직업</th>
               <th>투력</th>
-              <th>상태</th>
-              <th></th>
+              <th>순서 · 삭제</th>
             </tr>
           </thead>
           <tbody id="guildTbody"></tbody>
@@ -804,7 +826,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'guild_challenge_v3';
+    const STORAGE_KEY = 'guild_challenge_v4';
     const DEVICE_KEY = 'guild_challenge_device_id';
     const JOBS = ['기사', '투사', '주술사', '현자'];
 
@@ -828,7 +850,7 @@
       ['수줍은 수증기', '기사', '4.13M'], ['청명_', '투사', '4.03M'], ['유니남편', '투사', '4M'],
       ['암천', '투사', '3.98M'], ['야만인', '투사', '3.95M'], ['두광', '주술사', '3.81M'],
       ['강자', '주술사', '3.78M'], ['슈욱', '주술사', '3.7M'], ['칼리오페', '현자', '3.19M']
-    ]; //[cite: 3]
+    ];
 
     function getDeviceId() {
       let id = localStorage.getItem(DEVICE_KEY);
@@ -852,8 +874,7 @@
           id: 'g_' + (idx + 1),
           name,
           job,
-          cp,
-          active: true
+          cp
         })),
         guest: [],
         parties: []
@@ -932,7 +953,7 @@
     function allCandidates() {
       return [
         ...state.guild.map((m) => ({ ...m, source: 'guild' })),
-        ...state.guest.map((m) => ({ ...m, source: 'guest', active: true }))
+        ...state.guest.map((m) => ({ ...m, source: 'guest' }))
       ];
     }
 
@@ -1096,12 +1117,8 @@
     });
 
     function renderPickerGrid() {
-      const pool = pickerSrc === 'guild'
-        ? state.guild.filter((m) => m.active)
-        : state.guest;
-      const filtered = sortByCpDesc(
-        pickerJob === '전체' ? pool : pool.filter((m) => m.job === pickerJob)
-      );
+      const pool = pickerSrc === 'guild' ? state.guild : sortByCpDesc(state.guest);
+      const filtered = pickerJob === '전체' ? pool : pool.filter((m) => m.job === pickerJob);
 
       const pickedIds = new Set(draftMembers.map((m) => m.id));
       $('pickerGrid').innerHTML = filtered.map((m) => {
@@ -1306,18 +1323,22 @@
             id: nextId('g'),
             name: parsed.name,
             job: parsed.job || '투사',
-            cp: parsed.cp,
-            active: true
+            cp: parsed.cp
           });
           added += 1;
         }
       }
 
-      state.guild = sortByCpDesc(state.guild);
       saveState();
       renderGuildTable();
       renderParties();
       $('bulkCpStatus').textContent = `갱신 ${updated}명 · 추가 ${added}명${skipped ? ` · 인식 실패 ${skipped}줄` : ''}`;
+    });
+
+    $('sortCpBtn').addEventListener('click', () => {
+      state.guild = sortByCpDesc(state.guild);
+      saveState();
+      renderGuildTable();
     });
 
     $('addGuildBtn').addEventListener('click', () => {
@@ -1325,8 +1346,7 @@
       const job = $('newGuildJob').value;
       const cp = formatCp($('newGuildCp').value);
       if (!name) return;
-      state.guild.push({ id: nextId('g'), name, job, cp, active: true });
-      state.guild = sortByCpDesc(state.guild);
+      state.guild.push({ id: nextId('g'), name, job, cp });
       $('newGuildName').value = '';
       $('newGuildCp').value = '';
       saveState();
@@ -1347,7 +1367,8 @@
 
     function renderGuildTable() {
       const q = $('guildSearch').value.trim().toLowerCase();
-      const rows = sortByCpDesc(state.guild).filter((m) => {
+      const ranked = state.guild.map((m, idx) => ({ ...m, rank: idx + 1 }));
+      const rows = ranked.filter((m) => {
         const jobOk = guildJobFilter === '전체' || m.job === guildJobFilter;
         const nameOk = !q || m.name.toLowerCase().includes(q);
         return jobOk && nameOk;
@@ -1355,6 +1376,7 @@
 
       $('guildTbody').innerHTML = rows.map((m) => `
         <tr data-id="${m.id}">
+          <td class="rank-cell num">${m.rank}등</td>
           <td><input class="inline-input" data-field="name" value="${escapeAttr(m.name)}" /></td>
           <td>
             <select class="inline-select" data-field="job">
@@ -1362,10 +1384,11 @@
             </select>
           </td>
           <td><input class="inline-cp num" data-field="cp" value="${escapeAttr(m.cp)}" /></td>
-          <td>
-            <button type="button" data-action="toggle-active">${m.active ? '활동' : '휴면'}</button>
-          </td>
-          <td>
+          <td style="white-space:nowrap;">
+            <span class="move-btns">
+              <button type="button" class="move-btn" data-action="move-up" title="위로" ${m.rank === 1 ? 'disabled' : ''}>▲</button>
+              <button type="button" class="move-btn" data-action="move-down" title="아래로" ${m.rank === state.guild.length ? 'disabled' : ''}>▼</button>
+            </span>
             <button type="button" class="danger" data-action="del-guild">삭제</button>
           </td>
         </tr>
@@ -1384,9 +1407,7 @@
         m.cp = formatCp(e.target.value);
         e.target.value = m.cp;
       }
-      state.guild = sortByCpDesc(state.guild);
       saveState();
-      renderGuildTable();
       renderParties();
     });
 
@@ -1397,11 +1418,16 @@
       const idx = state.guild.findIndex((x) => x.id === tr.dataset.id);
       if (idx < 0) return;
 
-      if (btn.dataset.action === 'toggle-active') {
-        state.guild[idx].active = !state.guild[idx].active;
+      const action = btn.dataset.action;
+      if (action === 'move-up' && idx > 0) {
+        [state.guild[idx - 1], state.guild[idx]] = [state.guild[idx], state.guild[idx - 1]];
         saveState();
         renderGuildTable();
-      } else if (btn.dataset.action === 'del-guild') {
+      } else if (action === 'move-down' && idx < state.guild.length - 1) {
+        [state.guild[idx], state.guild[idx + 1]] = [state.guild[idx + 1], state.guild[idx]];
+        saveState();
+        renderGuildTable();
+      } else if (action === 'del-guild') {
         const ok = await askConfirm(`'${state.guild[idx].name}' 길드원을 삭제하시겠습니까?`);
         if (!ok) return;
         state.guild.splice(idx, 1);
