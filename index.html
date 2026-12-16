@@ -168,6 +168,11 @@
       color: var(--warn-text);
     }
 
+    .sync-tag.error {
+      background: var(--bad-bg);
+      color: var(--bad-text);
+    }
+
     .top-actions {
       display: flex;
       align-items: center;
@@ -680,7 +685,7 @@
         <div class="bulk-box">
           <div class="bulk-head">
             <strong>투력 빠른 붙여넣기</strong>
-            <span>예: 키마 기사 10.3M · 네린 6.99M</span>
+            <span>예: 노숙자 기사 10.3M · 네린 6.99M</span>
           </div>
           <textarea id="bulkCpInput" class="bulk-textarea" placeholder="시트나 메모장에서 복사한 줄을 그대로 붙여넣으세요."></textarea>
           <div class="bulk-foot">
@@ -847,19 +852,19 @@
 
     // Firebase Realtime Database 주소를 입력하세요 (예: 'https://내프로젝트-default-rtdb.firebaseio.com')
     const FIREBASE_DB_URL = '';
-    const DB_PATH = 'guild_challenge_state_v1';
+    const DB_PATH = 'guild_challenge_state_v6';
 
-    const STORAGE_KEY = 'guild_challenge_v5';
+    const STORAGE_KEY = 'guild_challenge_v6';
     const DEVICE_KEY = 'guild_challenge_device_id';
     const JOBS = ['기사', '투사', '주술사', '현자'];
 
     const INITIAL_GUILD = [
-      ['키마', '기사', '10.3M'], ['차워니', '투사', '7.17M'], ['네린', '주술사', '6.99M'],
+      ['노숙자', '기사', '10.3M'], ['차워니', '투사', '7.17M'], ['네린', '주술사', '6.99M'],
       ['단죄', '투사', '6.87M'], ['Beta', '투사', '6.67M'], ['도도새', '기사', '6.53M'],
       ['기집', '주술사', '6.44M'], ['챙지', '투사', '6.42M'], ['미네르바', '주술사', '6.4M'],
       ['호2', '투사', '6.27M'], ['심해덤', '기사', '6.24M'], ['오너', '현자', '6.24M'],
       ['배고파요', '투사', '6.06M'], ['니펠', '현자', '5.77M'], ['미미', '투사', '5.62M'],
-      ['춘향', '주술사', '5.48M'], ['반타현타', '현자', '5.43M'], ['픽', '주술사', '5.4M'],
+      ['춘향', '주술사', '5.48M'], ['반타', '현자', '5.43M'], ['픽', '주술사', '5.4M'],
       ['먀루', '현자', '5.32M'], ['잔비', '기사', '5.28M'], ['고순이', '현자', '5.28M'],
       ['나냥', '현자', '5.28M'], ['먀', '주술사', '5.16M'], ['고기만두케리', '투사', '5.15M'],
       ['분아', '투사', '5.13M'], ['키작은혜연', '기사', '5.12M'], ['디타르', '주술사', '5.11M'],
@@ -959,9 +964,12 @@
     function updateSyncBadge(mode) {
       const el = $('syncBadge');
       if (!el) return;
+      el.classList.remove('local', 'error');
       if (mode === 'realtime') {
         el.textContent = '실시간 동기화';
-        el.classList.remove('local');
+      } else if (mode === 'error') {
+        el.textContent = '동기화 오류';
+        el.classList.add('error');
       } else {
         el.textContent = '로컬 전용';
         el.classList.add('local');
@@ -984,38 +992,45 @@
         return;
       }
 
-      const app = initializeApp({ databaseURL: cleanUrl });
-      const db = getDatabase(app);
-      dbRef = ref(db, DB_PATH);
-      updateSyncBadge('realtime');
+      try {
+        const app = initializeApp({ databaseURL: cleanUrl });
+        const db = getDatabase(app);
+        dbRef = ref(db, DB_PATH);
+        updateSyncBadge('realtime');
 
-      onValue(dbRef, (snapshot) => {
-        const val = snapshot.val();
-        isRemoteApplying = true;
-        if (val) {
-          state = normalizeState(val);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } else {
-          state = createDefaultState();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          set(dbRef, state);
-        }
-        isRemoteApplying = false;
-        if (role && !isUserEditingField()) {
-          renderAll();
-        } else if (role) {
-          renderParties();
-          if (!$('partyModal').classList.contains('hidden')) {
-            renderPickerGrid();
+        onValue(dbRef, (snapshot) => {
+          updateSyncBadge('realtime');
+          const val = snapshot.val();
+          isRemoteApplying = true;
+          if (val) {
+            state = normalizeState(val);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } else {
+            state = createDefaultState();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            set(dbRef, state);
           }
-        }
-      });
+          isRemoteApplying = false;
+          if (role && !isUserEditingField()) {
+            renderAll();
+          } else if (role) {
+            renderParties();
+            if (!$('partyModal').classList.contains('hidden')) {
+              renderPickerGrid();
+            }
+          }
+        }, () => {
+          updateSyncBadge('error');
+        });
+      } catch {
+        updateSyncBadge('error');
+      }
     }
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (dbRef && !isRemoteApplying) {
-        set(dbRef, state);
+        set(dbRef, state).catch(() => updateSyncBadge('error'));
       }
     }
 
