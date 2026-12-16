@@ -135,6 +135,12 @@
       font-size: 11px;
     }
 
+    .avatar.lg {
+      width: 40px;
+      height: 40px;
+      font-size: 13px;
+    }
+
     /* 상단 헤더 */
     .topbar {
       position: sticky;
@@ -469,30 +475,109 @@
       color: var(--muted);
     }
 
-    .avatar-strip {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-top: 10px;
-      margin-top: 10px;
+    /* 개별 컨트롤 큐 */
+    .extract-review {
+      margin-top: 12px;
+      padding-top: 12px;
       border-top: 1px solid var(--line);
-    }
-
-    .avatar-preview-item {
       display: flex;
       flex-direction: column;
+      gap: 8px;
+    }
+
+    .extract-review-head {
+      display: flex;
       align-items: center;
-      gap: 3px;
-      min-width: 54px;
-      font-size: 11px;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
       color: var(--muted);
     }
 
-    .avatar-preview-item span {
-      max-width: 58px;
+    .extract-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .extract-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 7px 10px;
+      flex-wrap: wrap;
+    }
+
+    .extract-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ocr-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .ocr-raw {
+      font-size: 11px;
+      color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .ocr-input {
+      width: 128px;
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .extract-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .match-select {
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 7px;
+      max-width: 150px;
+    }
+
+    .extract-controls button {
+      padding: 4px 9px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .match-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .match-chip.none {
+      background: var(--surface-muted);
+      color: var(--muted);
     }
 
     .toolbar {
@@ -917,17 +1002,25 @@
       <section id="tab-roster" class="panel hidden">
         <div class="bulk-box">
           <div class="bulk-head">
-            <strong>스샷에서 얼굴 아이콘 뽑기</strong>
-            <span>길드원 목록 스샷 여러 장을 한 번에 고르면 원형 얼굴 아이콘을 잘라서 매칭해줘</span>
+            <strong>스샷 얼굴 + 옆 닉네임 자동 매칭</strong>
+            <span>각 줄의 원형 얼굴과 옆 닉네임을 같이 읽어서 매칭하고, 아래에서 개별 수정/적용할 수 있어</span>
           </div>
           <div class="bulk-foot" style="margin-top:0;">
             <input type="file" id="avatarFilesInput" accept="image/*" multiple style="font-size:12px; max-width:280px;" />
-            <div style="display:flex; gap:6px; align-items:center;">
-              <span class="bulk-status" id="avatarExtractStatus">아직 추출한 얼굴이 없어</span>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <span class="bulk-status" id="avatarExtractStatus">스샷을 고르면 얼굴과 닉네임을 읽어요</span>
+              <button type="button" id="applyAllMatchedBtn">매칭 일괄 적용</button>
               <button type="button" id="clearAvatarsBtn">얼굴 초기화</button>
             </div>
           </div>
-          <div class="avatar-strip hidden" id="avatarPreviewStrip"></div>
+
+          <div class="extract-review hidden" id="extractReviewBox">
+            <div class="extract-review-head">
+              <strong>추출 결과 개별 컨트롤</strong>
+              <span id="extractReviewCount">0건</span>
+            </div>
+            <div class="extract-list" id="extractReviewList"></div>
+          </div>
         </div>
 
         <div class="bulk-box">
@@ -1114,6 +1207,7 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
     import { getDatabase, ref, set, onValue } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
+    import Tesseract from 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js';
 
     const FIREBASE_DB_URL = 'https://guild-challenge-default-rtdb.firebaseio.com/';
     const DB_PATH = 'guild_challenge_state_v7';
@@ -1227,6 +1321,8 @@
     let confirmResolver = null;
     let dbRef = null;
     let isRemoteApplying = false;
+    let extractedQueue = [];
+    let ocrWorker = null;
 
     const $ = (id) => document.getElementById(id);
 
@@ -1239,7 +1335,7 @@
       return `<span class="${cls}">${ch}</span>`;
     }
 
-    /* 스샷 이미지에서 원형 캐릭터 아바타 영역 추출 */
+    /* 스샷에서 원형 얼굴 + 옆 닉네임 영역 추출 및 OCR 매칭 */
     function loadImageFromFile(file) {
       return new Promise((resolve, reject) => {
         const url = URL.createObjectURL(file);
@@ -1256,7 +1352,127 @@
       });
     }
 
-    function cropRowAvatarsFromImage(img) {
+    function pixelLuma(data, w, x, y) {
+      const idx = (y * w + x) * 4;
+      return 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+    }
+
+    function isRingPixel(data, w, h, x, y) {
+      if (x < 0 || y < 0 || x >= w || y >= h) return false;
+      const idx = (y * w + x) * 4;
+      const r = data[idx];
+      const g = data[idx + 1];
+      const b = data[idx + 2];
+      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+      const maxC = Math.max(r, g, b);
+      const minC = Math.min(r, g, b);
+      const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
+      return luma < 145 || (luma < 185 && sat > 0.18);
+    }
+
+    function detectRowBands(data, w, h) {
+      const x0 = Math.floor(w * 0.24);
+      const x1 = Math.floor(w * 0.88);
+      const scores = new Float32Array(h);
+
+      for (let y = 0; y < h; y++) {
+        let light = 0;
+        let total = 0;
+        for (let x = x0; x < x1; x += 5) {
+          total += 1;
+          if (pixelLuma(data, w, x, y) > 228) light += 1;
+        }
+        scores[y] = light / Math.max(1, total);
+      }
+
+      const bands = [];
+      let active = false;
+      let start = 0;
+      const minH = Math.max(24, Math.round(w * 0.08));
+
+      for (let y = 0; y < h; y++) {
+        if (scores[y] > 0.52 && !active) {
+          active = true;
+          start = y;
+        } else if ((scores[y] <= 0.52 || y === h - 1) && active) {
+          active = false;
+          const end = y;
+          if (end - start >= minH) {
+            bands.push({ startY: start, endY: end });
+          }
+        }
+      }
+      return bands;
+    }
+
+    function findCircleInBand(data, w, h, band) {
+      const bandH = band.endY - band.startY;
+      const approxCy = Math.round((band.startY + band.endY) * 0.5);
+
+      const minR = Math.max(12, Math.round(Math.min(w * 0.042, bandH * 0.26)));
+      const maxR = Math.max(minR + 6, Math.round(Math.min(w * 0.088, bandH * 0.48)));
+      const searchXStart = Math.max(maxR + 2, Math.round(w * 0.06));
+      const searchXEnd = Math.min(w - maxR - 2, Math.round(w * 0.22));
+      const searchYStart = Math.max(band.startY + 2, approxCy - Math.round(bandH * 0.22));
+      const searchYEnd = Math.min(band.endY - 2, approxCy + Math.round(bandH * 0.22));
+
+      let best = null;
+
+      for (let cy = searchYStart; cy <= searchYEnd; cy += 2) {
+        for (let cx = searchXStart; cx <= searchXEnd; cx += 2) {
+          for (let r = minR; r <= maxR; r += 2) {
+            let ringHits = 0;
+            let samples = 0;
+            const steps = 36;
+            for (let s = 0; s < steps; s++) {
+              const ang = (s / steps) * Math.PI * 2;
+              const px = Math.round(cx + Math.cos(ang) * r);
+              const py = Math.round(cy + Math.sin(ang) * r);
+              samples += 1;
+              if (
+                isRingPixel(data, w, h, px, py) ||
+                isRingPixel(data, w, h, px + 1, py) ||
+                isRingPixel(data, w, h, px, py + 1)
+              ) {
+                ringHits += 1;
+              }
+            }
+            const ringRatio = ringHits / samples;
+
+            let outerLight = 0;
+            let outerSamples = 0;
+            for (let s = 0; s < 16; s++) {
+              const ang = (s / 16) * Math.PI * 2;
+              const ox = Math.round(cx + Math.cos(ang) * (r + 5));
+              const oy = Math.round(cy + Math.sin(ang) * (r + 5));
+              if (ox >= 0 && oy >= 0 && ox < w && oy < h) {
+                outerSamples += 1;
+                if (pixelLuma(data, w, ox, oy) > 215) outerLight += 1;
+              }
+            }
+            const outerRatio = outerSamples ? outerLight / outerSamples : 0;
+            const score = ringRatio * 0.78 + outerRatio * 0.22;
+
+            if (!best || score > best.score) {
+              best = { cx, cy, r, score };
+            }
+          }
+        }
+      }
+
+      if (best && best.score > 0.36) {
+        return { cx: best.cx, cy: best.cy, r: best.r };
+      }
+
+      const fallbackR = Math.max(14, Math.min(Math.round(bandH * 0.34), Math.round(w * 0.068)));
+      return {
+        cx: Math.round(w * 0.125),
+        cy: approxCy,
+        r: fallbackR
+      };
+    }
+
+    function extractRowsFromImage(img) {
       const w = img.naturalWidth;
       const h = img.naturalHeight;
       if (!w || !h) return [];
@@ -1268,54 +1484,17 @@
       ctx.drawImage(img, 0, 0);
       const data = ctx.getImageData(0, 0, w, h).data;
 
-      // 스샷의 밝은 카드 행 세로 밴드 찾기
-      const scanXStart = Math.floor(w * 0.22);
-      const scanXEnd = Math.floor(w * 0.85);
-      const rowScores = new Float32Array(h);
-
-      for (let y = 0; y < h; y++) {
-        let brightCount = 0;
-        let samples = 0;
-        for (let x = scanXStart; x < scanXEnd; x += 6) {
-          const idx = (y * w + x) * 4;
-          const r = data[idx];
-          const g = data[idx + 1];
-          const b = data[idx + 2];
-          samples += 1;
-          if (r > 232 && g > 232 && b > 232) brightCount += 1;
-        }
-        rowScores[y] = brightCount / Math.max(1, samples);
-      }
-
-      const bands = [];
-      let inBand = false;
-      let startY = 0;
-      const minBandHeight = Math.max(28, Math.round(h * 0.045));
-
-      for (let y = 0; y < h; y++) {
-        if (rowScores[y] > 0.58 && !inBand) {
-          inBand = true;
-          startY = y;
-        } else if ((rowScores[y] <= 0.58 || y === h - 1) && inBand) {
-          inBand = false;
-          const endY = y;
-          if (endY - startY >= minBandHeight) {
-            bands.push({ startY, endY });
-          }
-        }
-      }
-
-      // 왼쪽 원형 아바타 영역 좌표(길드 목록 스샷 기준 비율)
-      const cx = Math.round(w * 0.125);
-      const radius = Math.round(Math.min(w * 0.068, h * 0.042));
-      const crops = [];
+      const bands = detectRowBands(data, w, h);
+      const items = [];
 
       for (const band of bands) {
-        const cy = Math.round((band.startY + band.endY) * 0.5);
-        const sx = Math.max(0, cx - radius);
-        const sy = Math.max(0, cy - radius);
-        const size = Math.min(radius * 2, w - sx, h - sy);
-        if (size < 16) continue;
+        const { cx, cy, r } = findCircleInBand(data, w, h, band);
+        const cropR = Math.max(8, r * 0.96);
+        const sx = Math.max(0, cx - cropR);
+        const sy = Math.max(0, cy - cropR);
+        const sw = Math.min(cropR * 2, w - sx);
+        const sh = Math.min(cropR * 2, h - sy);
+        if (sw < 14 || sh < 14) continue;
 
         const out = document.createElement('canvas');
         out.width = 96;
@@ -1325,53 +1504,130 @@
         octx.arc(48, 48, 46, 0, Math.PI * 2);
         octx.closePath();
         octx.clip();
-        octx.drawImage(img, sx, sy, size, size, 0, 0, 96, 96);
-        crops.push(out.toDataURL('image/png'));
+        octx.drawImage(img, sx, sy, sw, sh, 0, 0, 96, 96);
+        const avatarDataUrl = out.toDataURL('image/png');
+
+        // 원형 아이콘 오른쪽 상단 닉네임 영역 크롭(확대 + 고대비 전처리로 OCR 정확도 향상)
+        const nameX = Math.min(w - 20, Math.round(cx + r * 1.32));
+        const nameW = Math.min(w - nameX - 4, Math.max(60, Math.round(w * 0.25)));
+        const nameY = Math.max(band.startY, Math.round(cy - r * 1.05));
+        const nameH = Math.max(18, Math.round(r * 1.15));
+
+        const ocrCanvas = document.createElement('canvas');
+        const scale = 3;
+        ocrCanvas.width = Math.max(60, nameW * scale);
+        ocrCanvas.height = Math.max(24, nameH * scale);
+        const ocrCtx = ocrCanvas.getContext('2d', { willReadFrequently: true });
+        ocrCtx.fillStyle = '#ffffff';
+        ocrCtx.fillRect(0, 0, ocrCanvas.width, ocrCanvas.height);
+        ocrCtx.drawImage(img, nameX, nameY, nameW, nameH, 0, 0, ocrCanvas.width, ocrCanvas.height);
+
+        const imgData = ocrCtx.getImageData(0, 0, ocrCanvas.width, ocrCanvas.height);
+        const px = imgData.data;
+        for (let i = 0; i < px.length; i += 4) {
+          const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+          const val = lum < 165 ? 0 : 255;
+          px[i] = val;
+          px[i + 1] = val;
+          px[i + 2] = val;
+        }
+        ocrCtx.putImageData(imgData, 0, 0);
+
+        items.push({
+          uid: `ext_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          avatar: avatarDataUrl,
+          ocrCanvas,
+          ocrText: '',
+          matchedGuildId: ''
+        });
       }
 
-      return crops;
+      return items;
     }
 
-    function renderAvatarPreviewStrip(avatars) {
-      const strip = $('avatarPreviewStrip');
-      if (!avatars.length) {
-        strip.classList.add('hidden');
-        strip.innerHTML = '';
-        return;
+    async function ensureOcrWorker() {
+      if (ocrWorker) return ocrWorker;
+      ocrWorker = await Tesseract.createWorker('kor+eng', 1);
+      await ocrWorker.setParameters({
+        preserve_interword_spaces: '1'
+      });
+      return ocrWorker;
+    }
+
+    function normalizeNick(str) {
+      return String(str || '')
+        .replace(/[^0-9a-zA-Z가-힣_\s]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    function levenshteinDist(a, b) {
+      const m = a.length;
+      const n = b.length;
+      if (!m) return n;
+      if (!n) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
       }
-      strip.classList.remove('hidden');
-      strip.innerHTML = avatars.slice(0, 24).map((m) => `
-        <div class="avatar-preview-item">
-          <img class="avatar sm" src="${escapeAttr(m.avatar)}" alt="${escapeAttr(m.name)}" />
-          <span>${escapeHtml(m.name)}</span>
-        </div>
-      `).join('');
+      return dp[m][n];
     }
 
-    $('avatarFilesInput').addEventListener('change', async (e) => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
+    function findBestGuildMatch(ocrText) {
+      const clean = normalizeNick(ocrText);
+      if (!clean) return '';
 
-      files.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-      $('avatarExtractStatus').textContent = '얼굴 잘라내는 중...';
+      const compact = clean.replace(/\s+/g, '');
+      let bestId = '';
+      let bestScore = -1;
 
-      const allCrops = [];
-      for (const file of files) {
-        try {
-          const img = await loadImageFromFile(file);
-          const crops = cropRowAvatarsFromImage(img);
-          allCrops.push(...crops);
-        } catch {
-          // 건너뜀
+      for (const member of state.guild) {
+        const gClean = normalizeNick(member.name);
+        const gCompact = gClean.replace(/\s+/g, '');
+        if (!gCompact) continue;
+
+        if (gCompact === compact) return member.id;
+
+        let score = 0;
+        if (gCompact.includes(compact) || compact.includes(gCompact)) {
+          const minLen = Math.min(gCompact.length, compact.length);
+          const maxLen = Math.max(gCompact.length, compact.length);
+          score = 0.72 + (minLen / Math.max(1, maxLen)) * 0.22;
+        } else {
+          const dist = levenshteinDist(gCompact, compact);
+          const maxLen = Math.max(gCompact.length, compact.length);
+          const sim = 1 - dist / Math.max(1, maxLen);
+          if (sim >= 0.55) {
+            score = sim * 0.85;
+          }
+        }
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestId = member.id;
         }
       }
 
-      let appliedCount = 0;
-      for (let i = 0; i < Math.min(allCrops.length, state.guild.length); i++) {
-        state.guild[i].avatar = allCrops[i];
-        appliedCount += 1;
-      }
+      return bestScore >= 0.52 ? bestId : '';
+    }
 
+    function applyExtractedItem(uid) {
+      const item = extractedQueue.find((x) => x.uid === uid);
+      if (!item) return;
+      const target = state.guild.find((m) => m.id === item.matchedGuildId);
+      if (!target) return;
+
+      target.avatar = item.avatar;
       saveState();
       renderGuildTable();
       renderParties();
@@ -1379,18 +1635,184 @@
         renderDraftSlots();
         renderPickerGrid();
       }
+      renderExtractReview();
+    }
 
-      const matched = state.guild.filter((m) => m.avatar);
-      renderAvatarPreviewStrip(matched);
-      $('avatarExtractStatus').textContent = `스샷 ${files.length}장에서 ${allCrops.length}개 추출 · ${appliedCount}명 반영됨`;
+    function applyAllMatchedItems() {
+      let applied = 0;
+      for (const item of extractedQueue) {
+        if (!item.matchedGuildId) continue;
+        const target = state.guild.find((m) => m.id === item.matchedGuildId);
+        if (target) {
+          target.avatar = item.avatar;
+          applied += 1;
+        }
+      }
+      saveState();
+      renderGuildTable();
+      renderParties();
+      if (!$('partyModal').classList.contains('hidden')) {
+        renderDraftSlots();
+        renderPickerGrid();
+      }
+      renderExtractReview();
+      $('avatarExtractStatus').textContent = `매칭된 ${applied}명 얼굴 적용 완료`;
+    }
+
+    function renderExtractReview() {
+      const box = $('extractReviewBox');
+      const list = $('extractReviewList');
+      if (!extractedQueue.length) {
+        box.classList.add('hidden');
+        list.innerHTML = '';
+        $('extractReviewCount').textContent = '0건';
+        return;
+      }
+
+      box.classList.remove('hidden');
+      const matchedCount = extractedQueue.filter((x) => Boolean(x.matchedGuildId)).length;
+      $('extractReviewCount').textContent = `총 ${extractedQueue.length}건 · 자동 매칭 ${matchedCount}건`;
+
+      const guildOptions = state.guild.map((m) => {
+        const hasAvatarBadge = m.avatar ? ' (얼굴 있음)' : '';
+        return `<option value="${escapeAttr(m.id)}" ${m.id === '' ? '' : ''}>${escapeHtml(m.name)}${escapeHtml(hasAvatarBadge)}</option>`;
+      });
+
+      list.innerHTML = extractedQueue.map((item) => {
+        const targetMember = state.guild.find((m) => m.id === item.matchedGuildId);
+        const alreadyApplied = targetMember && targetMember.avatar === item.avatar;
+        const opts = [
+          `<option value="">연결 안 함</option>`,
+          ...state.guild.map((m) =>
+            `<option value="${escapeAttr(m.id)}" ${m.id === item.matchedGuildId ? 'selected' : ''}>${escapeHtml(m.name)}</option>`
+          )
+        ].join('');
+
+        return `
+          <div class="extract-item" data-uid="${escapeAttr(item.uid)}">
+            <div class="extract-left">
+              <img class="avatar lg" src="${escapeAttr(item.avatar)}" alt="${escapeAttr(item.ocrText || '추출 얼굴')}" />
+              <div class="ocr-meta">
+                <span class="ocr-raw">인식 닉네임</span>
+                <input type="text" class="ocr-input" data-role="ocr-text" value="${escapeAttr(item.ocrText)}" placeholder="닉네임 입력" />
+              </div>
+            </div>
+            <div class="extract-controls">
+              <select class="match-select" data-role="guild-select">${opts}</select>
+              <span class="match-chip ${alreadyApplied ? '' : 'none'}">${alreadyApplied ? '적용됨' : (targetMember ? '매칭됨' : '미매칭')}</span>
+              <button type="button" class="primary" data-action="apply-one" ${item.matchedGuildId ? '' : 'disabled'}>붙이기</button>
+              <button type="button" class="danger" data-action="remove-one">제외</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    $('extractReviewList').addEventListener('input', (e) => {
+      const inp = e.target.closest('input[data-role="ocr-text"]');
+      const row = e.target.closest('.extract-item');
+      if (!inp || !row) return;
+      const item = extractedQueue.find((x) => x.uid === row.dataset.uid);
+      if (!item) return;
+      item.ocrText = inp.value;
+      const guessed = findBestGuildMatch(item.ocrText);
+      if (guessed) {
+        item.matchedGuildId = guessed;
+        const sel = row.querySelector('select[data-role="guild-select"]');
+        if (sel) sel.value = guessed;
+        const applyBtn = row.querySelector('button[data-action="apply-one"]');
+        if (applyBtn) applyBtn.disabled = false;
+      }
+    });
+
+    $('extractReviewList').addEventListener('change', (e) => {
+      const sel = e.target.closest('select[data-role="guild-select"]');
+      const row = e.target.closest('.extract-item');
+      if (!sel || !row) return;
+      const item = extractedQueue.find((x) => x.uid === row.dataset.uid);
+      if (!item) return;
+      item.matchedGuildId = sel.value;
+      const applyBtn = row.querySelector('button[data-action="apply-one"]');
+      if (applyBtn) applyBtn.disabled = !item.matchedGuildId;
+      const chip = row.querySelector('.match-chip');
+      if (chip) {
+        const m = state.guild.find((x) => x.id === item.matchedGuildId);
+        const applied = m && m.avatar === item.avatar;
+        chip.textContent = applied ? '적용됨' : (m ? '매칭됨' : '미매칭');
+        chip.classList.toggle('none', !applied);
+      }
+    });
+
+    $('extractReviewList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      const row = e.target.closest('.extract-item');
+      if (!btn || !row) return;
+      const uid = row.dataset.uid;
+      if (btn.dataset.action === 'apply-one') {
+        applyExtractedItem(uid);
+      } else if (btn.dataset.action === 'remove-one') {
+        extractedQueue = extractedQueue.filter((x) => x.uid !== uid);
+        renderExtractReview();
+      }
+    });
+
+    $('applyAllMatchedBtn').addEventListener('click', applyAllMatchedItems);
+
+    $('avatarFilesInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      files.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      $('avatarExtractStatus').textContent = '얼굴과 닉네임 영역 자르는 중...';
+
+      const batch = [];
+      for (const file of files) {
+        try {
+          const img = await loadImageFromFile(file);
+          const rows = extractRowsFromImage(img);
+          batch.push(...rows);
+        } catch {
+          // 건너뜀
+        }
+      }
+
+      if (!batch.length) {
+        $('avatarExtractStatus').textContent = '인식된 줄이 없어';
+        e.target.value = '';
+        return;
+      }
+
+      $('avatarExtractStatus').textContent = `닉네임 OCR 읽는 중... (0 / ${batch.length})`;
+
+      try {
+        const worker = await ensureOcrWorker();
+        for (let i = 0; i < batch.length; i++) {
+          const res = await worker.recognize(batch[i].ocrCanvas);
+          const rawLine = (res.data && res.data.text ? res.data.text : '')
+            .split(/\r?\n/)
+            .map((s) => s.trim())
+            .filter(Boolean)[0] || '';
+          batch[i].ocrText = rawLine;
+          batch[i].matchedGuildId = findBestGuildMatch(rawLine);
+          $('avatarExtractStatus').textContent = `닉네임 OCR 읽는 중... (${i + 1} / ${batch.length})`;
+        }
+      } catch {
+        // OCR 실패 시 수동 선택 가능하도록 큐에 유지
+      }
+
+      extractedQueue = batch.map(({ ocrCanvas, ...rest }) => rest);
+      renderExtractReview();
+      const matchedCount = extractedQueue.filter((x) => Boolean(x.matchedGuildId)).length;
+      $('avatarExtractStatus').textContent = `${extractedQueue.length}개 추출 · ${matchedCount}명 자동 매칭됨`;
       e.target.value = '';
     });
 
     $('clearAvatarsBtn').addEventListener('click', () => {
       state.guild.forEach((m) => { m.avatar = ''; });
       state.guest.forEach((m) => { m.avatar = ''; });
+      extractedQueue = [];
       saveState();
-      renderAvatarPreviewStrip([]);
+      renderExtractReview();
       renderGuildTable();
       renderGuestTable();
       renderParties();
@@ -1627,7 +2049,7 @@
       }
       if (isAdmin) {
         $('setAdminCode').value = state.adminCode;
-        renderAvatarPreviewStrip(state.guild.filter((m) => m.avatar));
+        renderExtractReview();
       }
       renderAll();
       updateAllGliders();
