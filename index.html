@@ -153,6 +153,20 @@
       color: var(--muted);
     }
 
+    .sync-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .sync-tag.local {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
     .top-actions {
       display: flex;
       align-items: center;
@@ -637,6 +651,7 @@
         <div class="brand">
           <span>4인 챌린지</span>
           <span class="role-tag" id="roleBadge">길드원</span>
+          <span class="sync-tag local" id="syncBadge">로컬 전용</span>
         </div>
         <div class="top-actions">
           <button type="button" class="plus-btn" id="plusBtn" title="추가">+</button>
@@ -825,8 +840,15 @@
     </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = 'guild_challenge_v4';
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import { getDatabase, ref, set, onValue } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
+
+    // Firebase Realtime Database 주소를 입력하세요 (예: 'https://내프로젝트-default-rtdb.firebaseio.com')
+    const FIREBASE_DB_URL = '';
+    const DB_PATH = 'guild_challenge_state_v1';
+
+    const STORAGE_KEY = 'guild_challenge_v5';
     const DEVICE_KEY = 'guild_challenge_device_id';
     const JOBS = ['기사', '투사', '주술사', '현자'];
 
@@ -881,19 +903,30 @@
       };
     }
 
-    function loadState() {
+    function normalizeState(rawObj) {
+      const base = createDefaultState();
+      if (!rawObj || typeof rawObj !== 'object') return base;
+      return {
+        ...base,
+        ...rawObj,
+        guild: Array.isArray(rawObj.guild) ? rawObj.guild : base.guild,
+        guest: Array.isArray(rawObj.guest) ? rawObj.guest : [],
+        parties: Array.isArray(rawObj.parties) ? rawObj.parties : []
+      };
+    }
+
+    function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createDefaultState();
-        const parsed = JSON.parse(raw);
-        return { ...createDefaultState(), ...parsed };
+        return normalizeState(JSON.parse(raw));
       } catch {
         return createDefaultState();
       }
     }
 
     const deviceId = getDeviceId();
-    let state = loadState();
+    let state = loadLocalState();
     let role = null;
     let activeTab = 'parties';
     let guildJobFilter = '전체';
@@ -902,12 +935,59 @@
     let pickerJob = '전체';
     let draftMembers = [];
     let confirmResolver = null;
+    let dbRef = null;
+    let isRemoteApplying = false;
 
     const $ = (id) => document.getElementById(id);
 
+    function updateSyncBadge(mode) {
+      const el = $('syncBadge');
+      if (!el) return;
+      if (mode === 'realtime') {
+        el.textContent = '실시간 동기화';
+        el.classList.remove('local');
+      } else {
+        el.textContent = '로컬 전용';
+        el.classList.add('local');
+      }
+    }
+
+    function initRealtimeSync() {
+      const cleanUrl = String(FIREBASE_DB_URL || '').trim();
+      if (!cleanUrl) {
+        updateSyncBadge('local');
+        return;
+      }
+
+      const app = initializeApp({ databaseURL: cleanUrl });
+      const db = getDatabase(app);
+      dbRef = ref(db, DB_PATH);
+      updateSyncBadge('realtime');
+
+      onValue(dbRef, (snapshot) => {
+        const val = snapshot.val();
+        isRemoteApplying = true;
+        if (val) {
+          state = normalizeState(val);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } else {
+          state = createDefaultState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          set(dbRef, state);
+        }
+        isRemoteApplying = false;
+        if (role) renderAll();
+      });
+    }
+
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (dbRef && !isRemoteApplying) {
+        set(dbRef, state);
+      }
     }
+
+    initRealtimeSync();
 
     function nextId(prefix) {
       state.seq += 1;
