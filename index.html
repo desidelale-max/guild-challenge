@@ -74,47 +74,6 @@
 
     input:focus, select:focus, textarea:focus { border-color: var(--text); }
 
-    /* 접속 게이트 */
-    #gate {
-      min-height: 100dvh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-    }
-
-    .gate-box {
-      width: 100%;
-      max-width: 340px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 24px;
-    }
-
-    .gate-title {
-      margin: 0 0 14px;
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .code-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .code-row input {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .gate-err {
-      min-height: 18px;
-      margin-top: 8px;
-      font-size: 12px;
-      color: var(--bad-text);
-    }
-
     /* 상단 헤더 */
     .topbar {
       position: sticky;
@@ -152,6 +111,11 @@
       border-radius: 999px;
       background: var(--surface-muted);
       color: var(--muted);
+    }
+
+    .role-tag.admin {
+      background: var(--accent);
+      color: var(--accent-text);
     }
 
     .sync-tag {
@@ -472,7 +436,7 @@
       border-bottom: 1px solid var(--line);
     }
 
-    /* 파티 편성 모달 */
+    /* 모달 */
     .backdrop {
       position: fixed;
       inset: 0;
@@ -627,6 +591,13 @@
       white-space: pre-line;
     }
 
+    .modal-err {
+      min-height: 18px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--bad-text);
+    }
+
     .empty {
       padding: 36px 16px;
       text-align: center;
@@ -638,20 +609,7 @@
   </style>
 </head>
 <body>
-  <!-- 접속 코드 입력 화면 -->
-  <section id="gate">
-    <form class="gate-box" id="gateForm">
-      <h1 class="gate-title">챌린지 신청</h1>
-      <div class="code-row">
-        <input type="password" id="codeInput" placeholder="접속 코드" autocomplete="off" required />
-        <button type="submit" class="primary">입장</button>
-      </div>
-      <div class="gate-err" id="gateErr"></div>
-    </form>
-  </section>
-
-  <!-- 메인 앱 -->
-  <div id="app" class="hidden">
+  <div id="app">
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
@@ -661,7 +619,7 @@
         </div>
         <div class="top-actions">
           <button type="button" class="plus-btn" id="plusBtn" title="추가">+</button>
-          <button type="button" id="logoutBtn">나가기</button>
+          <button type="button" id="adminAuthBtn">관리자 로그인</button>
         </div>
       </div>
     </header>
@@ -774,10 +732,6 @@
       <section id="tab-codes" class="panel hidden">
         <div style="display:flex; flex-direction:column; gap:10px; max-width:340px;">
           <label style="font-size:12px; color:var(--muted);">
-            길드원 코드
-            <input type="text" id="setMemberCode" style="width:100%; margin-top:4px;" />
-          </label>
-          <label style="font-size:12px; color:var(--muted);">
             관리자 코드
             <input type="text" id="setAdminCode" style="width:100%; margin-top:4px;" />
           </label>
@@ -787,6 +741,22 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- 관리자 코드 입력 모달 -->
+  <div class="backdrop hidden" id="adminLoginModal">
+    <form class="modal confirm-box" id="adminLoginForm">
+      <div class="modal-head">
+        <h3>관리자 로그인</h3>
+        <button type="button" id="closeAdminLoginBtn">닫기</button>
+      </div>
+      <input type="password" id="adminCodeInput" placeholder="관리자 코드" autocomplete="off" style="width:100%;" required />
+      <div class="modal-err" id="adminLoginErr"></div>
+      <div class="modal-foot">
+        <button type="button" id="cancelAdminLoginBtn">취소</button>
+        <button type="submit" class="primary">확인</button>
+      </div>
+    </form>
   </div>
 
   <!-- 4인 파티 편성 모달 -->
@@ -852,9 +822,9 @@
 
     // Firebase Realtime Database 주소를 입력하세요 (예: 'https://내프로젝트-default-rtdb.firebaseio.com')
     const FIREBASE_DB_URL = '';
-    const DB_PATH = 'guild_challenge_state_v6';
+    const DB_PATH = 'guild_challenge_state_v7';
 
-    const STORAGE_KEY = 'guild_challenge_v6';
+    const STORAGE_KEY = 'guild_challenge_v7';
     const DEVICE_KEY = 'guild_challenge_device_id';
     const JOBS = ['기사', '투사', '주술사', '현자'];
 
@@ -895,7 +865,6 @@
 
     function createDefaultState() {
       return {
-        memberCode: '1111',
         adminCode: '9999',
         seq: 1000,
         guild: INITIAL_GUILD.map(([name, job, cp], idx) => ({
@@ -925,6 +894,7 @@
       return {
         ...base,
         ...rawObj,
+        adminCode: String(rawObj.adminCode || base.adminCode),
         guild,
         guest,
         parties: parties.map((p) => ({
@@ -948,7 +918,7 @@
 
     const deviceId = getDeviceId();
     let state = loadLocalState();
-    let role = null;
+    let isAdmin = false;
     let activeTab = 'parties';
     let guildJobFilter = '전체';
     let guestJobFilter = '전체';
@@ -1011,9 +981,9 @@
             set(dbRef, state);
           }
           isRemoteApplying = false;
-          if (role && !isUserEditingField()) {
+          if (!isUserEditingField()) {
             renderAll();
-          } else if (role) {
+          } else {
             renderParties();
             if (!$('partyModal').classList.contains('hidden')) {
               renderPickerGrid();
@@ -1108,41 +1078,59 @@
     $('confirmOkBtn').addEventListener('click', () => closeConfirm(true));
     $('confirmCancelBtn').addEventListener('click', () => closeConfirm(false));
 
-    $('gateForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = $('codeInput').value.trim();
-      if (input === state.adminCode) {
-        role = 'admin';
-      } else if (input === state.memberCode) {
-        role = 'member';
-      } else {
-        $('gateErr').textContent = '코드가 일치하지 않습니다.';
-        return;
-      }
-      $('gateErr').textContent = '';
-      $('codeInput').value = '';
-      enterApp();
-    });
+    function applyRoleUi() {
+      const badge = $('roleBadge');
+      const authBtn = $('adminAuthBtn');
+      badge.textContent = isAdmin ? '관리자' : '길드원';
+      badge.classList.toggle('admin', isAdmin);
+      authBtn.textContent = isAdmin ? '관리자 해제' : '관리자 로그인';
 
-    function enterApp() {
-      $('gate').classList.add('hidden');
-      $('app').classList.remove('hidden');
-      $('roleBadge').textContent = role === 'admin' ? '관리자' : '길드원';
       document.querySelectorAll('.admin-only').forEach((el) => {
-        el.classList.toggle('hidden', role !== 'admin');
+        el.classList.toggle('hidden', !isAdmin);
       });
-      if (role === 'admin') {
-        $('setMemberCode').value = state.memberCode;
+
+      if (!isAdmin && activeTab !== 'parties') {
+        switchTab('parties');
+      }
+      if (isAdmin) {
         $('setAdminCode').value = state.adminCode;
       }
-      switchTab('parties');
       renderAll();
     }
 
-    $('logoutBtn').addEventListener('click', () => {
-      role = null;
-      $('app').classList.add('hidden');
-      $('gate').classList.remove('hidden');
+    function openAdminLoginModal() {
+      $('adminCodeInput').value = '';
+      $('adminLoginErr').textContent = '';
+      $('adminLoginModal').classList.remove('hidden');
+      $('adminCodeInput').focus();
+    }
+
+    function closeAdminLoginModal() {
+      $('adminLoginModal').classList.add('hidden');
+    }
+
+    $('closeAdminLoginBtn').addEventListener('click', closeAdminLoginModal);
+    $('cancelAdminLoginBtn').addEventListener('click', closeAdminLoginModal);
+
+    $('adminLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = $('adminCodeInput').value.trim();
+      if (input !== state.adminCode) {
+        $('adminLoginErr').textContent = '관리자 코드가 일치하지 않습니다.';
+        return;
+      }
+      isAdmin = true;
+      closeAdminLoginModal();
+      applyRoleUi();
+    });
+
+    $('adminAuthBtn').addEventListener('click', () => {
+      if (isAdmin) {
+        isAdmin = false;
+        applyRoleUi();
+      } else {
+        openAdminLoginModal();
+      }
     });
 
     function switchTab(tab) {
@@ -1161,12 +1149,12 @@
     });
 
     $('plusBtn').addEventListener('click', () => {
-      if (role === 'admin' && activeTab === 'guest') {
+      if (isAdmin && activeTab === 'guest') {
         switchTab('guest');
         $('newGuestName').focus();
         return;
       }
-      if (role === 'admin' && activeTab === 'roster') {
+      if (isAdmin && activeTab === 'roster') {
         $('newGuildName').focus();
         return;
       }
@@ -1357,9 +1345,9 @@
           `;
         }).join('');
 
-        const canCancel = role === 'admin' || p.creatorId === deviceId;
+        const canCancel = isAdmin || p.creatorId === deviceId;
 
-        const adminBtns = role === 'admin' ? `
+        const adminBtns = isAdmin ? `
           <button type="button" data-action="approve" data-id="${p.id}">승인</button>
           <button type="button" data-action="reject" data-id="${p.id}">반려</button>
         ` : '';
@@ -1392,7 +1380,7 @@
       if (!party) return;
 
       if (action === 'cancel') {
-        if (role !== 'admin' && party.creatorId !== deviceId) {
+        if (!isAdmin && party.creatorId !== deviceId) {
           await askConfirm('본인이 신청한 파티만 취소할 수 있습니다.');
           return;
         }
@@ -1404,7 +1392,7 @@
         return;
       }
 
-      if (role !== 'admin') return;
+      if (!isAdmin) return;
 
       if (action === 'approve') {
         party.status = 'approved';
@@ -1636,16 +1624,14 @@
     });
 
     $('saveCodesBtn').addEventListener('click', async () => {
-      const mCode = $('setMemberCode').value.trim();
       const aCode = $('setAdminCode').value.trim();
-      if (!mCode || !aCode || mCode === aCode) {
-        await askConfirm('길드원 코드와 관리자 코드를 각각 다르게 입력해 주세요.');
+      if (!aCode) {
+        await askConfirm('관리자 코드를 입력해 주세요.');
         return;
       }
-      state.memberCode = mCode;
       state.adminCode = aCode;
       saveState();
-      await askConfirm('접속 코드가 저장되었습니다.');
+      await askConfirm('관리자 코드가 저장되었습니다.');
     });
 
     function escapeHtml(str) {
@@ -1662,11 +1648,13 @@
 
     function renderAll() {
       renderParties();
-      if (role === 'admin') {
+      if (isAdmin) {
         renderGuildTable();
         renderGuestTable();
       }
     }
+
+    applyRoleUi();
   </script>
 </body>
 </html>
